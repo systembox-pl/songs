@@ -17,6 +17,7 @@ export function Thanks() {
   const [st, setSt] = useState<{ state: "loading" | "paid" | "pending" | "test" | "unknown"; order: string; items: string[] }>({ state: "loading", order: "", items: [] })
   const [buying, setBuying] = useState(false)
   const [buyErr, setBuyErr] = useState("")
+  const [sid, setSid] = useState("")
 
   useEffect(() => {
     let s: Saved & { sel?: { pakiet?: boolean; video?: boolean; tale?: boolean; pendrive?: boolean } } = {}
@@ -28,6 +29,7 @@ export function Thanks() {
     setSaved(s)
     const fromSel = [s.sel?.pakiet ? "pakiet" : "", s.sel?.video ? "video" : "", s.sel?.tale ? "tale" : "", s.sel?.pendrive ? "pendrive" : ""].filter(Boolean)
     const sid = params.get("session_id")
+    setSid(sid ?? "")
     if (params.get("test") === "1") return setSt({ state: "test", order: params.get("order") ?? s.leadId ?? "", items: fromSel })
     if (!sid) return setSt({ state: "unknown", order: params.get("order") ?? s.leadId ?? "", items: fromSel })
     fetch(`/api/checkout?session_id=${encodeURIComponent(sid)}`)
@@ -128,7 +130,10 @@ export function Thanks() {
             <img src={IMG.video} alt="" width={72} height={42} style={{ width: 72, height: "auto", flex: "none" }} />
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 800, fontSize: 18 }}>Dodaj zdjęcia do teledysku</div>
-              <div style={{ fontSize: 15 }} className="muted">Do 10 zdjęć – {f.M || "dziecko"}, Wy razem, ulubione miejsca. Film zrobimy, gdy dodasz zdjęcia. Link do dodania zdjęć wyślemy e-mailem i SMS-em.</div>
+              <div style={{ fontSize: 15 }} className="muted">Do 10 zdjęć – {f.M || "dziecko"}, Wy razem, ulubione miejsca. Film zrobimy, gdy dodasz zdjęcia.</div>
+              <a href={st.state === "test" ? "/zdjecia?test=1" : `/zdjecia?s=${encodeURIComponent(sid)}`} className="btn" style={{ marginTop: 10, minHeight: 48, width: "auto", padding: "0 18px", fontSize: 16, display: "inline-flex", borderRadius: 14 }}>
+                Wybierz zdjęcia
+              </a>
             </div>
           </section>
         )}
