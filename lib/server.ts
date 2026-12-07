@@ -7,7 +7,7 @@ import { EMPTY, emailOk, phoneDigits, phoneOk, summaryLines, type Answers } from
  *
  * STRIPE_SECRET_KEY      – klucz Stripe (sk_test_… w podglądach, sk_live_… w produkcji). Bez niego płatność jest wyłączona;
  *                          w podglądach (nie-produkcja) zamówienie przechodzi wtedy w trybie testowym bez płatności.
- * LEAD_WEBHOOK_URL       – adres, pod który idzie zapisany lead (np. workflow n8n). LEAD_WEBHOOK_KEY – nagłówek X-BS-KEY.
+ * LEAD_WEBHOOK_URL       – adres, pod który idzie zapisany lead (np. workflow n8n). LEAD_WEBHOOK_KEY – nagłówek X-SMS-KEY (ten sam klucz co SMS_KEY w Express Inkaso; workflow n8n „Bambi Song: leady i zamówienia”).
  *                          ORDER_WEBHOOK_URL – opcjonalnie osobny adres dla informacji o rozpoczętej płatności.
  */
 
@@ -62,7 +62,7 @@ export async function postWebhook(url: string | undefined, body: unknown): Promi
   try {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(process.env.LEAD_WEBHOOK_KEY ? { "X-BS-KEY": process.env.LEAD_WEBHOOK_KEY } : {}) },
+      headers: { "Content-Type": "application/json", ...(process.env.LEAD_WEBHOOK_KEY ? { "X-SMS-KEY": process.env.LEAD_WEBHOOK_KEY } : {}) },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(8000),
     })
