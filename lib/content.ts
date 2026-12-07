@@ -1,81 +1,79 @@
-// Treści z makiety v2 (GRAF). Teksty demo są robocze – finalne: COPY + nagrania z produkcji.
-// Pliki audio: wrzuć do public/audio/ i wpisz ścieżkę w `audio` (fragment 20–30 s od refrenu z imieniem).
+// Treści stron (widok D, GRAF 7.12; COPY v1.3).
 
-export type Demo = {
-  icon: "moon" | "bolt" | "sun" | "tree" | "cake" | "wheel"
-  title: string
-  from: string
-  who: string
-  len: string
-  tags: string[]
-  likes: string[]
-  typed: string
-  sung: string
-  audio?: string
+export const CONTACT_EMAIL = "[e-mail kontaktowy]" // TODO: adres kontaktowy marki
+
+/** Pasek świąteczny: do 22.12, 23:59 (COPY 1.10, 2.1). */
+export const XMAS_TEXT = "Zdążysz przed Świętami – zamów do 22.12"
+export const XMAS_AFTER = "Zwykle gotowa w 2 godziny"
+export const XMAS_END = new Date("2026-12-22T23:59:59+01:00")
+
+export const IMG = {
+  hero: "/img/hero-sluchawki.webp",
+  start: "/img/start-mis.webp",
+  thanks: "/img/podziekowanie.webp",
+  siblings: "/img/rodzenstwo.webp",
+  pakiet: "/img/pakiet.webp",
+  tale: "/img/bajka.webp",
+  pendrive: "/img/pendrive.webp",
+  video: "/img/teledysk.webp",
 }
 
-export const HERO_DEMO = { title: "Piosenka dla Zosi", from: "od Babci", len: "0:59", audio: "/audio/zosia-od-babci.mp3" as string | undefined }
-export const TALE_DEMO = {
-  audio: undefined as string | undefined,
-  text: "„…Tej nocy Zuzia wzięła misia Bubu za łapkę. – Nie bój się – szepnęła. – Jesteśmy najodważniejsi w całym ogrodzie. A kot Mruczek mrugnął do nich z parapetu…”",
-}
+export type Demo = { title: string; sub: string; bg: string; who: string; typed: string; message: string; lyric: string; audio: string }
 
-// Prawdziwe nagrania demo (Jerzy, 7.12.2026). Fragment = refren, słowo w słowo z nagrania (spisane z nagrań).
+// Prawdziwe nagrania (Jerzy 7.12) – fragmenty 25 s od refrenu z imieniem. Tekst fragmentu słowo w słowo z nagrania.
+// Pola „co wpisano” – przykładowe, dopasowane do refrenów (COPY: do podmiany na dosłowne wpisy, gdy będą).
 export const DEMOS: Demo[] = [
   {
-    icon: "sun",
-    title: "Piosenka dla Zosi od Babci",
-    from: "od Babci",
-    who: "Babcia",
-    len: "0:59",
-    tags: ["Na co dzień"],
-    likes: ["miś", "poranki", "uśmiech"],
-    typed: "Mówię na nią „słoneczko”. Wszędzie chodzi z misiem pod pachą. Budzi się zawsze z uśmiechem – to moje szczęście.",
-    sung: "Zosiu, Zosiu, słoneczko nasze,\nśpiewa o tobie każdy poranek.\nZ misiem pod pachą, z uśmiechem od ucha,\nświat się rozjaśnia, gdy tylko wstajesz.",
-    audio: "/audio/zosia-od-babci.mp3",
+    title: "Zosia, od Babci",
+    sub: "na co dzień · refren z imieniem · 0:25",
+    bg: "#FFC93C",
+    who: "Co wpisała Babcia",
+    typed: "Mówię na nią słoneczko. Wszędzie chodzi z misiem pod pachą i budzi się z uśmiechem.",
+    message: "Chcę, żeby wiedziała, że jest moim szczęściem",
+    lyric: "Zosiu, Zosiu, słoneczko nasze,\nśpiewa o tobie każdy poranek.\nZ misiem pod pachą, z uśmiechem od ucha…",
+    audio: "/audio/zosia-od-babci-25s.mp3",
   },
   {
-    icon: "wheel",
-    title: "Piosenka dla Antka od Dziadka",
-    from: "od Dziadka",
-    who: "Dziadek",
-    len: "0:59",
-    tags: ["Na co dzień"],
-    likes: ["dinozaury", "autka", "błoto"],
-    typed: "Zawsze ma w kieszeni dinozaura, wraca z kolanami w błocie. Rano biega w piżamie z autkiem. Woła „Dziadku, patrz!” i pyta o gwiazdy, psa i chmury.",
-    sung: "Antek, Antek, mały odkrywco,\ncały świat jest twoją drogą.\nZ dinozaurem w kieszeni, z błotem na kolanach\nbiegniesz, a my idziemy za tobą.",
-    audio: "/audio/antek-od-dziadka.mp3",
+    title: "Antek, od Dziadka",
+    sub: "przygoda · refren z imieniem · 0:25",
+    bg: "#4CC9A0",
+    who: "Co wpisał Dziadek",
+    typed: "Kocha dinozaury i kałuże. Ciągle woła: „Dziadku, patrz!”.",
+    message: "Jesteś naszą najlepszą przygodą",
+    lyric: "Antek, Antek, mały odkrywco,\ncały świat jest twoją drogą.\nZ dinozaurem w kieszeni, z błotem na kolanach…",
+    audio: "/audio/antek-od-dziadka-25s.mp3",
   },
   {
-    icon: "moon",
-    title: "Kołysanka dla Stasia od Taty",
-    from: "od Taty",
-    who: "Tata",
-    len: "1:00",
-    tags: ["Kołysanka"],
-    likes: ["gwiazdy", "bieganie z tatą"],
-    typed: "Kołysanka na dobranoc. Jutro znowu idziemy razem pobiegać. Pamiętam, jak zasypiał z małą rączką w mojej dłoni.",
-    sung: "Śpij, Stasiu, śpij, noc jest już blisko,\ntata jest przy tobie, tata jest tu.\nGwiazdy zapalają małe lampeczki,\nmiękko ci szepczą: dobranoc, śpij.",
-    audio: "/audio/stas-od-taty.mp3",
+    title: "Staś, od Taty",
+    sub: "kołysanka · refren z imieniem · 0:25",
+    bg: "#B79CF2",
+    who: "Co wpisał Tata",
+    typed: "Kołysanka na dobranoc. Zasypia, kiedy siedzę obok.",
+    message: "Tata jest zawsze przy Tobie",
+    lyric: "Śpij, Stasiu, śpij, noc jest już blisko,\ntata jest przy tobie, tata jest tu…",
+    audio: "/audio/stas-od-taty-25s.mp3",
   },
 ]
 
+export const HERO_DEMO = DEMOS[0]
+
+export const STEPS = [
+  { n: "1", title: "Opowiedz o dziecku", text: "Imię, wiek, co lubi i co chcesz mu powiedzieć.", bg: "#FFC93C" },
+  { n: "2", title: "Tworzymy piosenkę", text: "Z imieniem, szczegółami i Twoimi słowami.", bg: "#5FB7F0" },
+  { n: "3", title: "Dostajesz link", text: "E-mailem i SMS-em, zwykle w 2 godziny.", bg: "#4CC9A0" },
+]
+
+export const GETS = [
+  "Piosenka MP3 (ok. 2–3 minuty) z imieniem dziecka i Twoimi słowami",
+  "Tekst piosenki do przeczytania i wydrukowania",
+  "Link e-mailem i SMS-em – zwykle w 2 h",
+]
 
 export const FAQ: [string, string][] = [
-  ["Ile czeka się na piosenkę?", "Do 24 godzin, zwykle około 2 godzin. Link do piosenki przyjdzie e-mailem i SMS-em."],
-  ["Czy imię będzie dobrze wymówione?", "W formularzu możesz wpisać, jak wymawia się imię lub zdrobnienie. Każdą piosenkę odsłuchujemy przed wysyłką."],
-  ["Czy mogę dać piosenkę jako prezent?", "Tak. Dostajesz link, który możesz przesłać dalej, albo dodać pendrive z piosenką."],
-  ["Jak mogę zapłacić?", "BLIK, Przelewy24, kartą, Apple Pay lub Google Pay."],
-  ["Czy w piosence będą postacie z bajek?", "Nie. Piosenka jest o Twoim dziecku – o tym, co lubi i co przeżywacie razem."],
-  ["Czy piosenki tworzy AI?", "Tak, korzystamy z narzędzi AI. Każdą piosenkę przed wysyłką sprawdza człowiek."],
-  ["Czy zdjęcia dziecka będą publiczne?", "Nie. Teledysk jest na YouTube jako film niepubliczny – zobaczy go tylko ten, komu wyślesz link."],
+  ["Ile czeka się na piosenkę?", "Zwykle około 2 godzin, najpóźniej 24 godziny. Link przyjdzie e-mailem i SMS-em."],
+  ["Czy piosenkę tworzy sztuczna inteligencja?", "Tak, tekst i melodię tworzymy z pomocą AI – na podstawie tego, co wpiszesz o dziecku. Dzięki temu piosenka jest gotowa w kilka godzin i kosztuje 47 zł."],
+  ["Czy imię będzie dobrze wymówione?", "W pierwszym kroku możesz wpisać, jak się wymawia imię albo zdrobnienie."],
+  ["Czy mogę zwrócić piosenkę?", "Piosenka powstaje specjalnie dla dziecka, dlatego po jej dostarczeniu nie przysługuje prawo odstąpienia od umowy. Przed zapłatą zobaczysz podsumowanie i możesz każdą odpowiedź zmienić."],
 ]
 
-// Dane do uzupełnienia przed startem (stopka, zaufanie).
-export const COMPANY = {
-  name: "[Nazwa firmy]",
-  address: "[adres]",
-  nip: "[NIP]",
-  email: "[e-mail kontaktowy]",
-  phone: "[telefon]",
-}
+export const PAY_METHODS = ["BLIK", "P24", "VISA", "Mastercard", "Apple Pay", "Google Pay"]

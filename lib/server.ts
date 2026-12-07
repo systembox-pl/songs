@@ -1,6 +1,6 @@
 import "server-only"
 import { randomBytes } from "node:crypto"
-import { EMPTY, emailOk, phoneDigits, phoneOk, summaryLines, type Answers } from "./quiz"
+import { EMPTY, MAX_KIDS, MSG_MAX, emailOk, joinPl, kidNames, phoneDigits, phoneOk, summaryLines, type Answers } from "./quiz"
 
 /*
  * Zmienne środowiskowe (Vercel → Settings → Environment Variables):
@@ -22,18 +22,25 @@ const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice
 /** Bezpieczne odczytanie odpowiedzi z quizu (nigdy nie ufamy przeglądarce). */
 export function cleanAnswers(raw: unknown): Answers {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>
-  const a: Answers = { ...EMPTY }
+  const a: Answers = { ...EMPTY, kids: [] }
   for (const k of Object.keys(EMPTY) as (keyof Answers)[]) {
     const v = r[k]
-    if (k === "likes") a.likes = Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 25).map((x) => x.slice(0, 40)) : []
+    if (k === "kids") {
+      const list = Array.isArray(v) ? v : [{ name: r.name, sex: r.sex, age: r.age }] // starsza wersja
+      a.kids = list.slice(0, MAX_KIDS).map((x) => {
+        const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>
+        return { name: str(o.name, 40), sex: str(o.sex, 20), age: str(o.age, 10) }
+      })
+    } else if (k === "likes") a.likes = Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 25).map((x) => x.slice(0, 40)) : []
     else if (k === "terms" || k === "remind") a[k] = v === true
-    else (a[k] as string) = str(v, k === "ritual" ? 400 : 120)
+    else (a[k] as string) = str(v, k === "message" ? MSG_MAX : k === "ritual" ? 400 : 120)
   }
+  if (!a.kids.length) a.kids = [{ name: "", sex: "", age: "" }]
   return a
 }
 
 export function validLead(a: Answers): string {
-  if (!a.name) return "name"
+  if (!a.kids.length || a.kids.some((k) => !k.name)) return "name"
   if (!a.buyer) return "buyer"
   if (!emailOk(a.email)) return "email"
   if (!phoneOk(a.phone)) return "phone"
@@ -45,7 +52,7 @@ export function leadPayload(id: string, a: Answers, extra: Record<string, unknow
   return {
     id,
     created: new Date().toISOString(),
-    kid: a.name,
+    kid: joinPl(kidNames(a)),
     buyer: a.buyer,
     email: a.email,
     phone: `48${phoneDigits(a.phone)}`,

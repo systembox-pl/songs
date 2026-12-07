@@ -3,8 +3,9 @@ import Script from "next/script"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Bambi Song – piosenka, w której Twoje dziecko usłyszy swoje imię",
-  description: "Spersonalizowana piosenka dla dziecka: kołysanka, piosenka na co dzień albo na prezent. Gotowa nawet w 2 godziny.",
+  title: "Piosenka z imieniem dziecka – kołysanka, prezent, piosenka na co dzień | Bambi Song",
+  description: "Spersonalizowana piosenka dla dziecka: z imieniem, tym, co lubi, i Twoimi słowami. 47 zł, zwykle gotowa w 2 godziny.",
+  openGraph: { title: "Posłuchaj: piosenka, w której dziecko słyszy swoje imię", images: ["/img/hero-sluchawki.webp"] },
   // Przed startem marki strona nie jest indeksowana.
   robots: { index: false, follow: false },
 }
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fbf6ee",
+  themeColor: "#fff9ec",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -24,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap"
         />
       </head>
       <body>
