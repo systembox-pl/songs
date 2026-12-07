@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { DEMOS, FAQ, FILTERS, HERO_DEMO, TALE_DEMO, type Demo } from "@/lib/content"
+import { DEMOS, FAQ, HERO_DEMO, TALE_DEMO, type Demo } from "@/lib/content"
 import { PRICES, zl } from "@/lib/catalog"
 import { FROM_TILES, OCC_TILES } from "@/lib/quiz"
 import { CheckIcon, Footer, MiniPlayer, PauseIcon, PlayIcon, usePlayer, useXmas } from "./ui"
@@ -100,10 +100,9 @@ export function Home() {
   const router = useRouter()
   const xmas = useXmas()
   const [name, setName] = useState("")
-  const [filter, setFilter] = useState("Wszystkie")
   const [openCard, setOpenCard] = useState(0)
   const [openFaq, setOpenFaq] = useState(0)
-  const cards = DEMOS.map((d, i) => ({ d, i })).filter(({ d }) => filter === "Wszystkie" || d.tags.includes(filter))
+  const cards = DEMOS.map((d, i) => ({ d, i }))
 
   const startWithName = (e: React.FormEvent) => {
     e.preventDefault()
@@ -153,16 +152,6 @@ export function Home() {
       <section className="section alt">
         <h2 className="h2">Posłuchaj, jak to brzmi</h2>
         <p style={{ margin: 0 }} className="muted">Każda piosenka powstaje z tego, co wpiszesz o dziecku.</p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {FILTERS.map((f) => {
-            const on = f === filter
-            return (
-              <button key={f} onClick={() => setFilter(f)} aria-pressed={on} style={{ minHeight: 44, padding: "0 16px", borderRadius: 999, border: `1.5px solid ${on ? "var(--ink)" : "var(--line)"}`, background: on ? "var(--ink)" : "var(--surface)", color: on ? "var(--bg)" : "var(--ink)", fontWeight: 700, fontSize: 15 }}>
-                {f}
-              </button>
-            )
-          })}
-        </div>
         {cards.map(({ d, i }) => (
           <DemoCard key={d.title} d={d} idx={i} open={openCard === i} onToggle={() => setOpenCard(openCard === i ? -1 : i)} />
         ))}

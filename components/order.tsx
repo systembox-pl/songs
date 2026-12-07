@@ -25,7 +25,6 @@ export function Order() {
   const [leadId, setLeadId] = useState("")
   const [sel, setSel] = useState<Selection>({ pakiet: false, video: false, tale: false, pendrive: false })
   const [consent, setConsent] = useState(false)
-  const [verse, setVerse] = useState<{ state: "off" | "loading" | "ok" | "err"; text: string }>({ state: "off", text: "" })
   const [paying, setPaying] = useState(false)
   const [payErr, setPayErr] = useState("")
   const [touched, setTouched] = useState(false)
@@ -44,36 +43,6 @@ export function Order() {
     }
     setA(ans)
     setLeadId(id)
-    // Pierwsza zwrotka – z pamięci, jeśli odpowiedzi się nie zmieniły
-    const sig = JSON.stringify([ans.name, ans.nick, ans.sex, ans.age, ans.from, ans.fromOther, ans.callMe, ans.occ, ans.occOther, ans.mood, ans.moodOther, ans.style, ans.styleOther, ans.likes, ans.likesOther, ans.toy, ans.pet, ans.ritual])
-    try {
-      const cached = JSON.parse(sessionStorage.getItem("bs-verse") ?? "null")
-      if (cached?.sig === sig && cached.text) {
-        setVerse({ state: "ok", text: cached.text })
-        return
-      }
-    } catch {
-      /* ignore */
-    }
-    fetch("/api/zwrotka")
-      .then((r) => r.json())
-      .then((d) => {
-        if (!d.enabled) return
-        setVerse({ state: "loading", text: "" })
-        return fetch("/api/zwrotka", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: ans }) })
-          .then((r) => r.json())
-          .then((v) => {
-            if (v.verse) {
-              setVerse({ state: "ok", text: v.verse })
-              try {
-                sessionStorage.setItem("bs-verse", JSON.stringify({ sig, text: v.verse }))
-              } catch {
-                /* ignore */
-              }
-            } else setVerse({ state: "err", text: "" })
-          })
-      })
-      .catch(() => setVerse((v) => (v.state === "loading" ? { state: "err", text: "" } : v)))
   }, [router])
 
   if (!a) return <div className="page" />
@@ -129,19 +98,6 @@ export function Order() {
 
       <main style={{ padding: "8px 20px 24px", display: "flex", flexDirection: "column", gap: 20 }}>
         <h1 className="h1" style={{ fontSize: 30, lineHeight: 1.15 }}>Piosenka dla {kidGen} – zostało tylko zamówić</h1>
-
-        {verse.state !== "off" && verse.state !== "err" && (
-          <section className="card" style={{ border: "2px solid var(--accent)", padding: "20px 18px 18px", display: "flex", flexDirection: "column", gap: 12 }}>
-            <span className="label-up">Napisane z Twoich odpowiedzi</span>
-            <h2 className="h2" style={{ fontSize: 24 }}>Pierwsza zwrotka dla {kidGen}</h2>
-            {verse.state === "loading" ? (
-              <p className="muted" style={{ margin: 0 }} aria-live="polite">Piszemy pierwszą zwrotkę…</p>
-            ) : (
-              <p className="verse" style={{ fontSize: 20, lineHeight: 1.5 }}>{verse.text}</p>
-            )}
-            <p style={{ margin: 0, fontSize: 15 }} className="muted">Tak może zaczynać się Twoja piosenka. Całość z melodią i śpiewem dostaniesz po zamówieniu.</p>
-          </section>
-        )}
 
         <section className="card" style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>

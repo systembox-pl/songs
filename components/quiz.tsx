@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { HERO_DEMO } from "@/lib/content"
 import { PRICES } from "@/lib/catalog"
-import { EMPTY, OPTIONS, emailOk, genitive, loadAnswers, phoneOk, saveAnswers, type Answers } from "@/lib/quiz"
+import { EMPTY, OPTIONS, emailOk, loadAnswers, phoneOk, saveAnswers, type Answers } from "@/lib/quiz"
 import { MiniPlayer } from "./ui"
 
 type Single = "sex" | "age" | "from" | "occ" | "mood" | "style" | "voice"
@@ -52,7 +52,6 @@ export function Quiz() {
   const [touched, setTouched] = useState(false)
   const [sending, setSending] = useState(false)
   const [sendErr, setSendErr] = useState("")
-  const [verse, setVerse] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
 
   // Start: odpowiedzi z pamięci przeglądarki + parametry ze strony głównej (?imie=, ?od=, ?okazja=, ?krok=)
@@ -71,10 +70,6 @@ export function Quiz() {
     else if (krok >= 1 && krok <= LAST) setStep(krok)
     setOtherOpen({ from: !!next.fromOther, occ: !!next.occOther, mood: !!next.moodOther, style: !!next.styleOther, likes: !!next.likesOther })
     setReady(true)
-    fetch("/api/zwrotka")
-      .then((r) => r.json())
-      .then((d) => setVerse(!!d.enabled))
-      .catch(() => setVerse(false))
   }, [params])
 
   useEffect(() => {
@@ -98,7 +93,6 @@ export function Quiz() {
   }
 
   const kid = a.name.trim() || "Twoje dziecko"
-  const kidGen = a.name.trim() ? genitive(a.name, a.sex) : "dziecka"
   const has = (main: string, other: string) => !!(main || other.trim())
 
   const problem = (): string => {
@@ -286,7 +280,7 @@ export function Quiz() {
         {showErr && <div className="err" role="alert" style={{ textAlign: "center" }}>{err}</div>}
         {sendErr && <div className="err" role="alert" style={{ textAlign: "center" }}>{sendErr}</div>}
         <button className="btn" style={{ minHeight: 58, fontSize: 18 }} onClick={next} disabled={sending}>
-          {step < LAST ? "Dalej" : sending ? "Zapisuję…" : verse ? `Zobacz tekst piosenki dla ${kidGen}` : "Przejdź do podsumowania"}
+          {step < LAST ? "Dalej" : sending ? "Zapisuję…" : "Przejdź do zamówienia"}
         </button>
         {step === 8 && (
           <button type="button" onClick={() => setStep(9)} style={{ minHeight: 44, border: 0, background: "transparent", fontWeight: 800, fontSize: 16 }} className="muted">

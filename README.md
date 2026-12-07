@@ -8,7 +8,6 @@ Strony: `/` (główna), `/stworz` (quiz, `?imie=` startuje od kroku 2, `?od=`, `
 | Zmienna | Do czego |
 |---|---|
 | `STRIPE_SECRET_KEY` | płatność Stripe Checkout (PLN; metody: włącz BLIK, Przelewy24, karty, Apple/Google Pay w panelu Stripe). Bez klucza: w podglądach tryb testowy bez płatności, w produkcji błąd. |
-| `ANTHROPIC_API_KEY` (+ opcjonalnie `VERSE_MODEL`) | pierwsza zwrotka na stronie zamówienia. Bez klucza sekcja jest ukryta. |
 | `LEAD_WEBHOOK_URL`, `LEAD_WEBHOOK_KEY` | lead z quizu i start płatności (JSON) – np. workflow n8n. `ORDER_WEBHOOK_URL` – opcjonalnie osobny adres. |
 
-Ceny: `lib/catalog.ts`. Teksty demo, FAQ, dane firmy: `lib/content.ts` (audio demo → `public/audio/` + pole `audio`).
+Ceny: `lib/catalog.ts`. Teksty demo, FAQ, dane firmy: `lib/content.ts` (audio demo → `public/audio/` + pole `audio`). Bez podglądu piosenki przed zakupem (decyzja Jerzego 5.12).

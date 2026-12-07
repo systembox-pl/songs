@@ -14,22 +14,52 @@ export type Demo = {
   audio?: string
 }
 
-export const HERO_DEMO = { title: "Kołysanka dla Zuzi (4)", from: "od Babci Eli", len: "0:25", audio: undefined as string | undefined }
+export const HERO_DEMO = { title: "Piosenka dla Zosi", from: "od Babci", len: "0:59", audio: "/audio/zosia-od-babci.mp3" as string | undefined }
 export const TALE_DEMO = {
   audio: undefined as string | undefined,
   text: "„…Tej nocy Zuzia wzięła misia Bubu za łapkę. – Nie bój się – szepnęła. – Jesteśmy najodważniejsi w całym ogrodzie. A kot Mruczek mrugnął do nich z parapetu…”",
 }
 
+// Prawdziwe nagrania demo (Jerzy, 7.12.2026). Fragment = refren, słowo w słowo z nagrania (spisane z nagrań).
 export const DEMOS: Demo[] = [
-  { icon: "moon", title: "Kołysanka dla Zuzi (4)", from: "od Babci Eli", who: "Babcia Ela", len: "2:40", tags: ["Kołysanka"], likes: ["kotki", "misie", "gwiazdy"], typed: "Mówię na nią „Żabko”. Zasypia z misiem Bubu. W domu mamy kota Mruczka.", sung: "Śpij, Żabko, gwiazdki już świecą,\nmiś Bubu tuli się do ciebie,\na Mruczek mruczy cicho w kącie…" },
-  { icon: "bolt", title: "Rock o dinozaurach dla Antka (6)", from: "od Taty", who: "Tata", len: "2:15", tags: ["Rock"], likes: ["dinozaury", "klocki", "piłka"], typed: "Ulubiony: tyranozaur. Co sobotę budujemy z klocków. Antek zawsze woła „Tata, jeszcze raz!”.", sung: "Hej, Antek, tyranozaur z klocków stoi,\ntata woła „jeszcze raz!” –\nnikt się tu nie boi!" },
-  { icon: "sun", title: "Spokojna piosenka dla Leny (2)", from: "od Mamy", who: "Mama", len: "1:50", tags: ["Na co dzień"], likes: ["kaczuszki", "kąpiel", "bańki"], typed: "Uwielbia kąpiel i bańki mydlane. Ma żółtą kaczuszkę, która pływa z nią w wannie.", sung: "Plum, plum, Lena w wannie,\nżółta kaczka płynie wolno,\nbańki lecą pod sufit…" },
-  { icon: "tree", title: "Świąteczna piosenka dla Kuby (5)", from: "od Dziadka", who: "Dziadek", len: "2:30", tags: ["Święta"], likes: ["sanki", "pierniki", "śnieg"], typed: "Co roku pieczemy razem pierniki. Zjeżdżamy na sankach z górki za domem.", sung: "Dziadek z Kubą sanki biorą,\nz górki za domem w dół lecą,\na w kuchni pachną pierniki…" },
-  { icon: "cake", title: "Urodzinowy pop dla Oli (7)", from: "od Chrzestnej", who: "Chrzestna", len: "2:20", tags: ["Urodziny", "Pop"], likes: ["taniec", "rysowanie", "konie"], typed: "Kończy 7 lat. Tańczy w zespole w szkole. Rysuje konie na każdej kartce.", sung: "Siedem świeczek, Ola tańczy,\nna kartce galopuje koń,\nsto lat, sto lat, w górę dłoń!" },
-  { icon: "wheel", title: "Wesoła o traktorach dla Franka (3)", from: "od Rodziców", who: "Rodzice", len: "1:55", tags: ["Na co dzień"], likes: ["traktory", "koparki", "kałuże"], typed: "Na każdym spacerze szuka koparek. Skacze po kałużach w czerwonych kaloszach.", sung: "Brum, brum, jedzie traktor,\nFranek w czerwonych kaloszach\nhop! – prosto w kałużę!" },
+  {
+    icon: "sun",
+    title: "Piosenka dla Zosi od Babci",
+    from: "od Babci",
+    who: "Babcia",
+    len: "0:59",
+    tags: ["Na co dzień"],
+    likes: ["miś", "poranki", "uśmiech"],
+    typed: "Mówię na nią „słoneczko”. Wszędzie chodzi z misiem pod pachą. Budzi się zawsze z uśmiechem – to moje szczęście.",
+    sung: "Zosiu, Zosiu, słoneczko nasze,\nśpiewa o tobie każdy poranek.\nZ misiem pod pachą, z uśmiechem od ucha,\nświat się rozjaśnia, gdy tylko wstajesz.",
+    audio: "/audio/zosia-od-babci.mp3",
+  },
+  {
+    icon: "wheel",
+    title: "Piosenka dla Antka od Dziadka",
+    from: "od Dziadka",
+    who: "Dziadek",
+    len: "0:59",
+    tags: ["Na co dzień"],
+    likes: ["dinozaury", "autka", "błoto"],
+    typed: "Zawsze ma w kieszeni dinozaura, wraca z kolanami w błocie. Rano biega w piżamie z autkiem. Woła „Dziadku, patrz!” i pyta o gwiazdy, psa i chmury.",
+    sung: "Antek, Antek, mały odkrywco,\ncały świat jest twoją drogą.\nZ dinozaurem w kieszeni, z błotem na kolanach\nbiegniesz, a my idziemy za tobą.",
+    audio: "/audio/antek-od-dziadka.mp3",
+  },
+  {
+    icon: "moon",
+    title: "Kołysanka dla Stasia od Taty",
+    from: "od Taty",
+    who: "Tata",
+    len: "1:00",
+    tags: ["Kołysanka"],
+    likes: ["gwiazdy", "bieganie z tatą"],
+    typed: "Kołysanka na dobranoc. Jutro znowu idziemy razem pobiegać. Pamiętam, jak zasypiał z małą rączką w mojej dłoni.",
+    sung: "Śpij, Stasiu, śpij, noc jest już blisko,\ntata jest przy tobie, tata jest tu.\nGwiazdy zapalają małe lampeczki,\nmiękko ci szepczą: dobranoc, śpij.",
+    audio: "/audio/stas-od-taty.mp3",
+  },
 ]
 
-export const FILTERS = ["Wszystkie", "Kołysanka", "Na co dzień", "Urodziny", "Święta", "Rock", "Pop"]
 
 export const FAQ: [string, string][] = [
   ["Ile czeka się na piosenkę?", "Do 24 godzin, zwykle około 2 godzin. Link do piosenki przyjdzie e-mailem i SMS-em."],

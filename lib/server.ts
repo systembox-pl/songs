@@ -7,8 +7,6 @@ import { EMPTY, emailOk, phoneDigits, phoneOk, summaryLines, type Answers } from
  *
  * STRIPE_SECRET_KEY      – klucz Stripe (sk_test_… w podglądach, sk_live_… w produkcji). Bez niego płatność jest wyłączona;
  *                          w podglądach (nie-produkcja) zamówienie przechodzi wtedy w trybie testowym bez płatności.
- * ANTHROPIC_API_KEY      – pierwsza zwrotka piosenki na stronie zamówienia. Bez klucza sekcja się nie pokazuje,
- *                          a przycisk quizu brzmi „Przejdź do podsumowania”. VERSE_MODEL – opcjonalnie inny model.
  * LEAD_WEBHOOK_URL       – adres, pod który idzie zapisany lead (np. workflow n8n). LEAD_WEBHOOK_KEY – nagłówek X-BS-KEY.
  *                          ORDER_WEBHOOK_URL – opcjonalnie osobny adres dla informacji o rozpoczętej płatności.
  */

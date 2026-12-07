@@ -72,11 +72,6 @@ export function Thanks() {
   const secondSong = () => {
     const a = loadAnswers()
     saveAnswers({ ...EMPTY, buyer: a.buyer, email: a.email, phone: a.phone, terms: a.terms, remind: a.remind, from: a.from, fromOther: a.fromOther, callMe: a.callMe })
-    try {
-      sessionStorage.removeItem("bs-verse")
-    } catch {
-      /* ignore */
-    }
     router.push("/stworz?krok=1")
   }
 
