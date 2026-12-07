@@ -1,16 +1,31 @@
 import { NextResponse } from "next/server"
 import Stripe from "stripe"
-import { ITEM_NAMES, lineItems, total, type Selection } from "@/lib/catalog"
+import { lineItems, total, type Selection } from "@/lib/catalog"
 import { cleanAnswers, isProd, leadPayload, newId, origin, postWebhook, validLead } from "@/lib/server"
-import { genitive } from "@/lib/quiz"
+import { forms, joinPl, kidNames, taleTitle } from "@/lib/quiz"
 
 export const runtime = "nodejs"
 
 const stripe = () => (process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null)
 
+/** Druga piosenka za 37 zł – tylko gdy wskazana sesja Stripe jest opłacona, zawiera piosenkę i ma ten sam e-mail (do 60 dni). */
+async function secondSongOk(s: Stripe | null, sessionId: unknown, email: string): Promise<boolean> {
+  if (!s || typeof sessionId !== "string" || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return false
+  try {
+    const prev = await s.checkout.sessions.retrieve(sessionId)
+    const items = (prev.metadata?.items ?? "").split(",")
+    const sameEmail = (prev.customer_details?.email ?? prev.customer_email ?? "").toLowerCase() === email.toLowerCase()
+    const fresh = Date.now() / 1000 - prev.created < 60 * 24 * 3600
+    return prev.payment_status === "paid" && (items.includes("song") || items.includes("pakiet")) && sameEmail && fresh
+  } catch {
+    return false
+  }
+}
+
 // „Zamawiam i płacę” → sesja Stripe Checkout (PLN; BLIK, P24, karta, Apple/Google Pay – według metod włączonych w panelu Stripe).
+// Bez checkboxa zgody na stronie (decyzja Jerzego 7.12) – informacja o braku odstąpienia jest w regulaminie i FAQ.
 export async function POST(req: Request) {
-  let body: { answers?: unknown; sel?: Partial<Selection>; leadId?: unknown; extra?: unknown; consent?: unknown }
+  let body: { answers?: unknown; sel?: Partial<Selection>; leadId?: unknown; extra?: unknown; secondOf?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -19,23 +34,33 @@ export async function POST(req: Request) {
   const a = cleanAnswers(body.answers)
   if (validLead(a)) return NextResponse.json({ error: "lead" }, { status: 400 })
   const extra = body.extra === true // dokupienie dodatku na stronie podziękowania (bez piosenki)
-  if (!extra && body.consent !== true) return NextResponse.json({ error: "consent" }, { status: 400 })
 
+  const s = stripe()
   const sel: Selection = { pakiet: !!body.sel?.pakiet, video: !!body.sel?.video, tale: !!body.sel?.tale, pendrive: !!body.sel?.pendrive }
-  const items = lineItems(sel, !extra)
+  const second = !extra && !sel.pakiet && (await secondSongOk(s, body.secondOf, a.email))
+  const items = lineItems(sel, !extra, second)
   if (!items.length) return NextResponse.json({ error: "empty" }, { status: 400 })
   const leadId = typeof body.leadId === "string" && /^BS-[A-Z0-9]{5,16}$/.test(body.leadId) ? body.leadId : newId()
   const orderId = extra ? newId("BD") : leadId
-  const kidGen = genitive(a.name, a.sex)
+  const f = forms(a)
+  const forWhom = f.D ? `dla ${f.D}` : `– ${f.M}`
   const base = origin(req)
 
-  await postWebhook(process.env.ORDER_WEBHOOK_URL ?? process.env.LEAD_WEBHOOK_URL, leadPayload(leadId, a, { status: "checkout", order: orderId, items: items.map((i) => i.key), total: total(items) }))
+  await postWebhook(process.env.ORDER_WEBHOOK_URL ?? process.env.LEAD_WEBHOOK_URL, leadPayload(leadId, a, { status: "checkout", order: orderId, items: items.map((i) => i.key), total: total(items), second_song: second }))
 
-  const s = stripe()
   if (!s) {
     // Bez klucza Stripe: w podglądach przechodzimy dalej w trybie testowym, w produkcji – błąd.
     if (isProd()) return NextResponse.json({ error: "stripe_not_configured" }, { status: 503 })
     return NextResponse.json({ url: `${base}/dziekujemy?test=1&order=${orderId}` })
+  }
+
+  const NAMES: Record<string, string> = {
+    song: `Piosenka ${forWhom}${second ? " (druga piosenka)" : ""}`,
+    pakiet: `Pakiet Prezent ${forWhom}: piosenka, bajka i teledysk`,
+    tale: taleTitle(f),
+    video: "Teledysk z Waszymi zdjęciami",
+    pendrive: "Pendrive ze wszystkim, co zamówisz",
+    shipping: "Wysyłka pendrive’a",
   }
 
   try {
@@ -45,15 +70,11 @@ export async function POST(req: Request) {
       customer_email: a.email,
       line_items: items.map((i) => ({
         quantity: 1,
-        price_data: {
-          currency: "pln",
-          unit_amount: Math.round(i.price * 100),
-          product_data: { name: i.key === "song" || i.key === "pakiet" ? `${ITEM_NAMES[i.key]} dla ${kidGen}` : ITEM_NAMES[i.key] },
-        },
+        price_data: { currency: "pln", unit_amount: Math.round(i.price * 100), product_data: { name: NAMES[i.key] } },
       })),
       allow_promotion_codes: true,
-      ...(sel.pendrive ? { shipping_address_collection: { allowed_countries: ["PL"] }, phone_number_collection: { enabled: false } } : {}),
-      metadata: { order: orderId, lead: leadId, kid: a.name.slice(0, 100), items: items.map((i) => i.key).join(",") },
+      ...(sel.pendrive ? { shipping_address_collection: { allowed_countries: ["PL"] } } : {}),
+      metadata: { order: orderId, lead: leadId, kid: joinPl(kidNames(a)).slice(0, 200), items: items.map((i) => i.key).join(","), second: second ? "1" : "0" },
       payment_intent_data: { metadata: { order: orderId, lead: leadId } },
       success_url: `${base}/dziekujemy?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: extra ? `${base}/dziekujemy?order=${leadId}` : `${base}/zamowienie`,

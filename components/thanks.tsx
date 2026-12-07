@@ -1,58 +1,65 @@
 "use client"
 
-import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 import { PRICES } from "@/lib/catalog"
-import { TALE_DEMO } from "@/lib/content"
-import { EMPTY, genitive, loadAnswers, saveAnswers } from "@/lib/quiz"
-import { Footer, MiniPlayer } from "./ui"
+import { IMG } from "@/lib/content"
+import { EMPTY, forms, loadAnswers, saveAnswers, taleTitle, type Kid } from "@/lib/quiz"
+import { ORDER_KEY, SECOND_KEY } from "./order"
+import { Footer } from "./ui"
 
-type Saved = { leadId?: string; kid?: string; sex?: string; email?: string; sel?: { pakiet?: boolean; video?: boolean; tale?: boolean } }
+type Saved = { leadId?: string; kids?: Kid[]; email?: string }
 
 export function Thanks() {
   const params = useSearchParams()
   const router = useRouter()
   const [saved, setSaved] = useState<Saved>({})
-  const [status, setStatus] = useState<{ state: "loading" | "paid" | "pending" | "test" | "unknown"; order: string; items: string[] }>({ state: "loading", order: "", items: [] })
+  const [st, setSt] = useState<{ state: "loading" | "paid" | "pending" | "test" | "unknown"; order: string; items: string[] }>({ state: "loading", order: "", items: [] })
   const [buying, setBuying] = useState(false)
   const [buyErr, setBuyErr] = useState("")
+  const [sid, setSid] = useState("")
 
   useEffect(() => {
-    let s: Saved = {}
+    let s: Saved & { sel?: { pakiet?: boolean; video?: boolean; tale?: boolean; pendrive?: boolean } } = {}
     try {
-      s = JSON.parse(localStorage.getItem("bs-order") ?? "{}")
+      s = JSON.parse(localStorage.getItem(ORDER_KEY) ?? "{}")
     } catch {
       /* ignore */
     }
     setSaved(s)
+    const fromSel = [s.sel?.pakiet ? "pakiet" : "", s.sel?.video ? "video" : "", s.sel?.tale ? "tale" : "", s.sel?.pendrive ? "pendrive" : ""].filter(Boolean)
     const sid = params.get("session_id")
-    const fromSel = [s.sel?.pakiet ? "pakiet" : "", s.sel?.video ? "video" : "", s.sel?.tale ? "tale" : ""].filter(Boolean)
-    if (params.get("test") === "1") {
-      setStatus({ state: "test", order: params.get("order") ?? s.leadId ?? "", items: fromSel })
-      return
-    }
-    if (!sid) {
-      setStatus({ state: "unknown", order: params.get("order") ?? s.leadId ?? "", items: fromSel })
-      return
-    }
+    setSid(sid ?? "")
+    if (params.get("test") === "1") return setSt({ state: "test", order: params.get("order") ?? s.leadId ?? "", items: fromSel })
+    if (!sid) return setSt({ state: "unknown", order: params.get("order") ?? s.leadId ?? "", items: fromSel })
     fetch(`/api/checkout?session_id=${encodeURIComponent(sid)}`)
       .then((r) => r.json())
-      .then((d) => setStatus({ state: d.paid ? "paid" : d.order ? "pending" : "unknown", order: d.order ?? s.leadId ?? "", items: d.items?.length ? d.items : fromSel }))
-      .catch(() => setStatus({ state: "unknown", order: s.leadId ?? "", items: fromSel }))
+      .then((d) => {
+        setSt({ state: d.paid ? "paid" : d.order ? "pending" : "unknown", order: d.order ?? s.leadId ?? "", items: d.items?.length ? d.items : fromSel })
+        // opłacona piosenka → druga piosenka dla rodzeństwa za 37 zł (weryfikacja po stronie serwera)
+        if (d.paid && (d.items ?? []).some((k: string) => k === "song" || k === "pakiet")) {
+          try {
+            localStorage.setItem(SECOND_KEY, sid)
+          } catch {
+            /* ignore */
+          }
+        }
+      })
+      .catch(() => setSt({ state: "unknown", order: s.leadId ?? "", items: fromSel }))
   }, [params])
 
-  const kid = saved.kid ?? ""
-  const kidGen = kid ? genitive(kid, saved.sex ?? "") : "Twojego dziecka"
-  const hasVideo = status.items.includes("video") || status.items.includes("pakiet")
-  const hasTale = status.items.includes("tale") || status.items.includes("pakiet")
-  const bought = status.state === "paid" || status.state === "test"
+  const a = { ...EMPTY, kids: saved.kids?.length ? saved.kids : [{ name: "", sex: "", age: "" }] }
+  const f = forms(a)
+  const hasVideo = st.items.includes("video") || st.items.includes("pakiet")
+  const hasTale = st.items.includes("tale") || st.items.includes("pakiet")
+  const hasPendrive = st.items.includes("pendrive")
+  const bought = st.state === "paid" || st.state === "test"
+  const title = st.state === "unknown" ? "Dziękujemy za zamówienie" : f.D ? `Dziękujemy! Piosenka dla ${f.D} już powstaje` : "Dziękujemy! Piosenka już powstaje"
 
-  const timeline = [
-    { title: "Przyjęte", text: status.state === "pending" ? "Czekamy na potwierdzenie płatności" : "Płatność zaksięgowana", state: status.state === "pending" ? "now" : "done" },
-    { title: "Tworzymy", text: "Piszemy tekst i nagrywamy piosenkę", state: status.state === "pending" ? "next" : "now" },
-    { title: "Sprawdzamy", text: "Słuchamy, czy imię brzmi dobrze", state: "next" },
-    { title: "Wysyłamy", text: "Link na e-mail i SMS", state: "next" },
+  const steps = [
+    { label: "Przyjęte", s: st.state === "pending" ? "now" : "done" },
+    { label: "Tworzymy", s: st.state === "pending" ? "next" : "now" },
+    { label: "Wysyłamy", s: "next" },
   ]
 
   const buyTale = async () => {
@@ -70,88 +77,85 @@ export function Thanks() {
   }
 
   const secondSong = () => {
-    const a = loadAnswers()
-    saveAnswers({ ...EMPTY, buyer: a.buyer, email: a.email, phone: a.phone, terms: a.terms, remind: a.remind, from: a.from, fromOther: a.fromOther, callMe: a.callMe })
+    const prev = loadAnswers()
+    saveAnswers({ ...EMPTY, kids: [{ name: "", sex: "", age: "" }], buyer: prev.buyer, email: prev.email, phone: prev.phone, terms: prev.terms, remind: prev.remind, from: prev.from, fromOther: prev.fromOther, callMe: prev.callMe })
+    try {
+      const sec = localStorage.getItem(SECOND_KEY)
+      if (sec) sessionStorage.setItem(SECOND_KEY, sec)
+    } catch {
+      /* ignore */
+    }
     router.push("/stworz?krok=1")
   }
 
-  if (status.state === "loading") return <div className="page" />
+  if (st.state === "loading") return <div className="page" />
 
   return (
     <div className="page">
-      <header style={{ display: "flex", justifyContent: "center", padding: 16 }}>
-        <Link href="/" className="logo" style={{ fontSize: 20 }}>Bambi Song</Link>
-      </header>
-      <main style={{ padding: "8px 20px 32px", display: "flex", flexDirection: "column", gap: 22 }}>
-        {status.state === "test" && (
-          <div style={{ padding: "10px 14px", borderRadius: 12, background: "#fff3c4", fontWeight: 800, fontSize: 15, textAlign: "center" }}>Tryb testowy – zamówienie bez płatności (brak klucza Stripe)</div>
-        )}
-        <section style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
-          <div style={{ width: 84, height: 84, borderRadius: "50%", background: "var(--t2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
-          </div>
-          <h1 className="h1" style={{ fontSize: 30, lineHeight: 1.15 }}>
-            {status.state === "unknown" ? "Dziękujemy za zamówienie" : `Dziękujemy! Piosenka dla ${kidGen} już powstaje`}
-          </h1>
-          {status.order && (
-            <p style={{ margin: 0 }} className="muted">
-              Nr zamówienia: <b style={{ color: "var(--ink)" }}>{status.order}</b>
-            </p>
-          )}
-          <p style={{ margin: 0 }} className="muted">
-            Link wyślemy {saved.email ? <>na <b style={{ color: "var(--ink)" }}>{saved.email}</b></> : "e-mailem"} i SMS-em. Zwykle w 2 godziny, najpóźniej w 24 h.
+      <main style={{ padding: "24px 24px 28px", display: "flex", flexDirection: "column", gap: 20 }}>
+        {st.state === "test" && <div style={{ padding: "10px 14px", borderRadius: 12, background: "#fff3c4", fontWeight: 800, fontSize: 15, textAlign: "center" }}>Tryb testowy – zamówienie bez płatności (brak klucza Stripe)</div>}
+        <section style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, textAlign: "center" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={IMG.thanks} alt="Dziecko tańczy przy piosence" width={200} height={225} style={{ width: 200, height: "auto", display: "block" }} />
+          <h1 className="h1" style={{ marginTop: 6, fontSize: 32 }}>{title}</h1>
+          {st.order && <p style={{ margin: 0, fontSize: 15 }} className="muted">Nr zamówienia: <b style={{ color: "var(--ink)" }}>{st.order}</b></p>}
+          <p style={{ margin: 0, fontSize: 16 }} className="muted">
+            {st.state === "pending" ? "Czekamy na potwierdzenie płatności. " : ""}
+            Wyślemy ją {saved.email ? <>na <b style={{ color: "var(--ink)" }}>{saved.email}</b> i SMS-em</> : "e-mailem i SMS-em"}, zwykle w 2 h. Jeśli maila nie widzisz, sprawdź folder Oferty lub Spam.
           </p>
         </section>
 
-        <section className="card" style={{ padding: 18, display: "flex", flexDirection: "column" }}>
-          {timeline.map((s, i) => (
-            <div key={s.title} style={{ display: "flex", gap: 14 }}>
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 32, flex: "none" }}>
-                <div style={{ width: 32, height: 32, borderRadius: "50%", border: `2.5px solid ${s.state === "next" ? "var(--line)" : "var(--accent)"}`, background: s.state === "done" ? "var(--accent)" : "transparent", color: "var(--accent-ink)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  {s.state === "done" && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
-                </div>
-                {i < timeline.length - 1 && <div style={{ width: 2.5, flex: 1, minHeight: 22, background: s.state === "done" ? "var(--accent)" : "var(--line)" }} />}
-              </div>
-              <div style={{ padding: "3px 0 16px" }}>
-                <div style={{ fontWeight: 800, fontSize: 17 }}>
-                  {s.title} <span style={{ fontSize: 14, color: "var(--accent-text)" }}>{s.state === "done" ? "✓" : s.state === "now" ? "· teraz" : ""}</span>
-                </div>
-                <div style={{ fontSize: 15 }} className="muted">{s.text}</div>
-              </div>
+        <section style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6, textAlign: "center", fontSize: 14, fontWeight: 800 }}>
+          {steps.map((s) => (
+            <div key={s.label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, color: s.s === "next" ? "var(--muted)" : "var(--ink)" }}>
+              <span style={{ width: 32, height: 32, borderRadius: "50%", background: s.s === "done" ? "var(--mint)" : s.s === "now" ? "var(--sel)" : "transparent", border: s.s === "next" ? "2.5px solid #D9CBA9" : 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                {s.s === "done" && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E2140" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+                {s.s === "now" && <span style={{ width: 10, height: 10, borderRadius: "50%", background: "var(--ink)" }} />}
+              </span>
+              {s.label}
             </div>
           ))}
         </section>
 
+        {bought && (hasVideo || hasTale || hasPendrive) && (
+          <p style={{ margin: 0, fontSize: 15, textAlign: "center" }} className="muted">
+            {hasVideo || hasTale ? "Bajkę i teledysk wyślemy osobno, gdy będą gotowe – dostaniesz e-mail i SMS. " : ""}
+            {hasPendrive ? "Pendrive wyślemy, gdy wszystko będzie gotowe. Numer przesyłki dostaniesz e-mailem." : ""}
+          </p>
+        )}
+
         {bought && hasVideo && (
-          <section className="card" style={{ border: "2px solid var(--accent)", padding: 18, display: "flex", flexDirection: "column", gap: 12 }}>
-            <span className="label-up" style={{ alignSelf: "flex-start" }}>Zamówiony teledysk</span>
-            <h2 className="h2" style={{ fontSize: 23 }}>Zdjęcia do teledysku</h2>
-            <p style={{ margin: 0, fontSize: 16 }} className="muted">
-              Wyślemy Ci e-mailem link do dodania zdjęć (do 10) – {kid || "dziecko"}, Wy razem, ulubione miejsca. Film trafi na YouTube jako niepubliczny – zobaczy go tylko ten, komu wyślesz link.
-            </p>
+          <section className="card" style={{ padding: 18, display: "flex", gap: 14, alignItems: "center" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={IMG.video} alt="" width={72} height={42} style={{ width: 72, height: "auto", flex: "none" }} />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 800, fontSize: 18 }}>Dodaj zdjęcia do teledysku</div>
+              <div style={{ fontSize: 15 }} className="muted">Do 10 zdjęć – {f.M || "dziecko"}, Wy razem, ulubione miejsca. Film zrobimy, gdy dodasz zdjęcia.</div>
+              <a href={st.state === "test" ? "/zdjecia?test=1" : `/zdjecia?s=${encodeURIComponent(sid)}`} className="btn" style={{ marginTop: 10, minHeight: 48, width: "auto", padding: "0 18px", fontSize: 16, display: "inline-flex", borderRadius: 14 }}>
+                Wybierz zdjęcia
+              </a>
+            </div>
           </section>
         )}
 
         {bought && !hasTale && (
-          <section style={{ background: "var(--surface2)", borderRadius: "var(--radius)", padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
-            <h2 className="h2" style={{ fontSize: 22 }}>Do piosenki dodaj bajkę, w której {kid || "Twoje dziecko"} {saved.sex === "Chłopiec" ? "jest bohaterem" : "jest bohaterką"}</h2>
-            <p style={{ margin: 0, fontSize: 16 }} className="muted">3–5 minut do słuchania przed snem. Ze szczegółami, które już są w piosence.</p>
-            <div style={{ padding: 12, borderRadius: 14, background: "var(--surface)", display: "flex", flexDirection: "column", gap: 8 }}>
-              <MiniPlayer title="Posłuchaj fragmentu bajki" sub="Moment, w którym poznajemy bohaterów" src={TALE_DEMO.audio} />
-              <p className="verse" style={{ fontSize: 16 }}>{TALE_DEMO.text}</p>
+          <section className="card" style={{ padding: 18, display: "flex", gap: 14, alignItems: "center" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={IMG.tale} alt="" width={72} height={53} style={{ width: 72, height: "auto", flex: "none" }} />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 800, fontSize: 18 }}>Dodaj bajkę na dobranoc</div>
+              <div style={{ fontSize: 15 }} className="muted">{f.M ? `${taleTitle(f)}, 3–5 minut.` : "3–5 minut do słuchania przed snem."}</div>
+              <button className="btn-outline" style={{ marginTop: 10 }} onClick={buyTale} disabled={buying}>{buying ? "Otwieram płatność…" : `Dodaj za ${PRICES.tale} zł`}</button>
+              {buyErr && <div className="err" role="alert" style={{ textAlign: "left", marginTop: 6 }}>{buyErr}</div>}
             </div>
-            <button onClick={buyTale} disabled={buying} style={{ minHeight: 48, padding: "0 14px", borderRadius: "var(--btn-radius)", border: 0, background: "var(--ink)", color: "var(--bg)", fontWeight: 800, fontSize: 16 }}>
-              {buying ? "Otwieram płatność…" : `Dodaj bajkę za ${PRICES.tale} zł`}
-            </button>
-            {buyErr && <div className="err" role="alert">{buyErr}</div>}
           </section>
         )}
 
-        <section className="card" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
-          <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800 }}>Piosenka dla kolejnego dziecka</h2>
-          <p style={{ margin: 0, fontSize: 16 }} className="muted">Dla rodzeństwa, kuzyna albo wnuczka. Dane kontaktowe już mamy.</p>
-          <button className="btn-ghost" onClick={secondSong}>Stwórz drugą piosenkę</button>
-        </section>
+        {bought && (
+          <button onClick={secondSong} className="text-btn u" style={{ alignSelf: "center" }}>
+            Osobna piosenka dla rodzeństwa – {PRICES.secondSong} zł
+          </button>
+        )}
       </main>
       <Footer compact />
     </div>

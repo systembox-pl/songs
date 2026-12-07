@@ -9,7 +9,7 @@ export default function Page() {
       <header style={{ padding: "16px 20px" }}>
         <Link href="/" className="logo">Bambi Song</Link>
       </header>
-      <main className="section">
+      <main style={{ padding: "8px 24px 32px", display: "flex", flexDirection: "column", gap: 14 }}>
         <h1 className="h2">Regulamin</h1>
         <p className="muted">[Treść w przygotowaniu – do uzupełnienia przed startem sprzedaży (prawnik).]</p>
       </main>
