@@ -28,7 +28,9 @@ export async function POST(req: Request) {
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded" || event.type === "checkout.session.async_payment_failed") {
     const s = event.data.object as Stripe.Checkout.Session
     const status = event.type === "checkout.session.async_payment_failed" ? "payment_failed" : s.payment_status === "paid" ? "paid" : "payment_pending"
-    const shipping = s.collected_information?.shipping_details
+    // Nowsze wersje API: collected_information.shipping_details; starsze (np. 2024-06-20): shipping_details
+    const legacy = (s as unknown as { shipping_details?: { name?: string; address?: Stripe.Address } | null }).shipping_details
+    const shipping = s.collected_information?.shipping_details ?? legacy ?? null
     const ok = await postWebhook(process.env.ORDER_WEBHOOK_URL ?? process.env.LEAD_WEBHOOK_URL, {
       status,
       order: s.metadata?.order ?? "",
