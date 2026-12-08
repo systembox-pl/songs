@@ -78,10 +78,10 @@ export const FAQ: [string, string][] = [
 
 // Oficjalne logotypy (GRAF 8.12 – źródła w kreacje/piosenki-dzieci-widok-d-graf.md). Plik w public/pay/ → logo; brak pliku → plakietka z nazwą.
 export const PAY_METHODS: { name: string; file?: string }[] = [
-  { name: "BLIK" },
-  { name: "Przelewy24" },
-  { name: "Visa" },
-  { name: "Mastercard" },
-  { name: "Apple Pay" },
-  { name: "Google Pay" },
+  { name: "BLIK", file: "blik.png" },
+  { name: "Przelewy24", file: "przelewy24.png" },
+  { name: "Visa", file: "visa.png" },
+  { name: "Mastercard", file: "mastercard.svg" },
+  { name: "Apple Pay", file: "apple-pay.png" },
+  { name: "Google Pay", file: "google-pay.png" },
 ]

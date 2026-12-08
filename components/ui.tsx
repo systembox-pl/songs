@@ -87,7 +87,7 @@ export function PayRow() {
       {PAY_METHODS.map((m) =>
         m.file ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={m.name} src={`/pay/${m.file}`} alt={m.name} height={22} style={{ height: 22, width: "auto", display: "block" }} loading="lazy" />
+          <img key={m.name} src={`/pay/${m.file}`} alt={m.name} height={20} style={{ height: 20, width: "auto", display: "block" }} loading="lazy" />
         ) : (
           <span key={m.name}>{m.name}</span>
         ),
