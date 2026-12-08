@@ -83,9 +83,14 @@ export function usePlayer(src?: string) {
 export function PayRow() {
   return (
     <div className="pay" aria-label="Metody płatności: BLIK, Przelewy24, Visa, Mastercard, Apple Pay, Google Pay">
-      {PAY_METHODS.map((m) => (
-        <span key={m}>{m}</span>
-      ))}
+      {PAY_METHODS.map((m) =>
+        m.file ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={m.name} src={`/pay/${m.file}`} alt={m.name} height={22} style={{ height: 22, width: "auto", display: "block" }} loading="lazy" />
+        ) : (
+          <span key={m.name}>{m.name}</span>
+        ),
+      )}
     </div>
   )
 }

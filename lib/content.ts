@@ -76,4 +76,12 @@ export const FAQ: [string, string][] = [
   ["Czy mogę zwrócić piosenkę?", "Piosenka powstaje specjalnie dla dziecka, dlatego po jej dostarczeniu nie przysługuje prawo odstąpienia od umowy. Przed zapłatą zobaczysz podsumowanie i możesz każdą odpowiedź zmienić."],
 ]
 
-export const PAY_METHODS = ["BLIK", "P24", "VISA", "Mastercard", "Apple Pay", "Google Pay"]
+// Oficjalne logotypy (GRAF 8.12 – źródła w kreacje/piosenki-dzieci-widok-d-graf.md). Plik w public/pay/ → logo; brak pliku → plakietka z nazwą.
+export const PAY_METHODS: { name: string; file?: string }[] = [
+  { name: "BLIK" },
+  { name: "Przelewy24" },
+  { name: "Visa" },
+  { name: "Mastercard" },
+  { name: "Apple Pay" },
+  { name: "Google Pay" },
+]
