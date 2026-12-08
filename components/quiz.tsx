@@ -76,7 +76,14 @@ export function Quiz() {
   useEffect(() => {
     const next = loadAnswers()
     const imie = params.get("imie")?.trim()
-    if (imie) next.kids = [{ ...next.kids[0], name: imie.slice(0, 40) }, ...next.kids.slice(1)]
+    // Imię ze strony głównej = nowe zamówienie dla jednego dziecka. Rodzeństwo z poprzedniej
+    // wizyty (zapisane w przeglądarce) usuwamy, bo krok 1 jest wtedy pomijany i puste pole zostałoby niewidoczne.
+    if (imie) {
+      const name = imie.slice(0, 40)
+      const prev = next.kids[0]
+      const same = prev && prev.name.trim().toLowerCase() === name.toLowerCase()
+      next.kids = [same ? { ...prev, name } : { name, sex: "", age: "" }]
+    }
     if (params.get("rodzenstwo") === "1" && next.kids.length < 2) next.kids = [...next.kids, { name: "", sex: "", age: "" }]
     setA(next)
     const krok = Number(params.get("krok"))
