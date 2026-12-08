@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { CONTACT_EMAIL, PAY_METHODS, XMAS_AFTER, XMAS_END, XMAS_TEXT } from "@/lib/content"
+import { openCookieSettings } from "./cookies"
 
 export function PlayIcon({ size = 16 }: { size?: number }) {
   return (
@@ -111,6 +112,7 @@ export function Footer({ compact }: { compact?: boolean }) {
         <Link href="/regulamin">Regulamin</Link>
         <Link href="/polityka-prywatnosci">Polityka prywatności</Link>
         <Link href="/jak-powstaja-piosenki">Jak powstają piosenki</Link>
+        <button onClick={openCookieSettings} style={{ border: 0, background: "transparent", padding: 0, color: "var(--ink)", textDecoration: "underline", fontSize: 14, minHeight: 32 }}>Ustawienia cookies</button>
       </span>
       <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
     </footer>

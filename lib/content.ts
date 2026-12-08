@@ -1,6 +1,6 @@
 // Treści stron (widok D, GRAF 7.12; COPY v1.3).
 
-export const CONTACT_EMAIL = "[e-mail kontaktowy]" // TODO: adres kontaktowy marki
+export const CONTACT_EMAIL = "kontakt@bambisong.com" // skrzynkę trzeba założyć (OVH – MX bambisong.com)
 
 /** Pasek świąteczny: do 22.12, 23:59 (COPY 1.10, 2.1). */
 export const XMAS_TEXT = "Zdążysz przed Świętami – zamów do 22.12"
