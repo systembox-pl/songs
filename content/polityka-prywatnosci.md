@@ -36,14 +36,14 @@ Dane mogą otrzymać podmioty, które pomagają nam prowadzić serwis, wyłączn
 3. **Dostawcy narzędzi AI** – pkt 4.
 4. **Google (YouTube)** – publikacja Teledysku jako filmu niepublicznego.
 5. **OVH (poczta e-mail) i SerwerSMS (bramka SMS)** – wysyłka wiadomości.
-6. **Narzędzia automatyzacji i powiadomień wewnętrznych** – n8n (system automatyzacji używany przez Administratora) oraz Telegram (powiadomienia dla obsługi o zamówieniach).
+6. **Hetzner Online GmbH** – serwer Administratora w centrum danych w Niemczech, na którym działa automatyzacja obsługi zamówień i powiadomienia wewnętrzne.
 7. **Microsoft (Clarity)** – analityka strony, tylko po zgodzie.
 8. **Przewoźnik** [Poczta Polska / InPost] – doręczenie Pendrive’a.
 9. **Biuro rachunkowe, kancelaria prawna, dostawcy IT** – w zakresie obsługi Administratora.
 10. Organy publiczne – gdy wymagają tego przepisy.
 
 ## 6. Przekazywanie danych poza EOG
-Niektórzy dostawcy (np. Vercel, Stripe, Google, Microsoft, [dostawcy AI], Telegram) mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym, w szczególności w USA. Odbywa się to na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework – dla podmiotów certyfikowanych) albo standardowych klauzul umownych. Kopię zabezpieczeń można uzyskać, pisząc na adres z pkt 1.
+Niektórzy dostawcy (np. Vercel, Stripe, Google, Microsoft, [dostawcy AI]) mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym, w szczególności w USA. Odbywa się to na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework – dla podmiotów certyfikowanych) albo standardowych klauzul umownych. Kopię zabezpieczeń można uzyskać, pisząc na adres z pkt 1.
 
 ## 7. Jak długo przechowujemy dane
 | Dane | Okres |
