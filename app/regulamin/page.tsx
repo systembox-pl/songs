@@ -1,19 +1,7 @@
-import Link from "next/link"
-import { Footer } from "@/components/ui"
+import { Legal } from "@/components/legal"
 
-export const metadata = { title: "Regulamin – Bambi Song" }
+export const metadata = { title: "Regulamin – Bambi Song", robots: { index: false, follow: false } }
 
 export default function Page() {
-  return (
-    <div className="page">
-      <header style={{ padding: "16px 20px" }}>
-        <Link href="/" className="logo">Bambi Song</Link>
-      </header>
-      <main style={{ padding: "8px 24px 32px", display: "flex", flexDirection: "column", gap: 14 }}>
-        <h1 className="h2">Regulamin</h1>
-        <p className="muted">[Treść w przygotowaniu – do uzupełnienia przed startem sprzedaży (prawnik).]</p>
-      </main>
-      <Footer />
-    </div>
-  )
+  return <Legal file="regulamin.md" />
 }
