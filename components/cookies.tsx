@@ -55,12 +55,12 @@ export function CookieConsent() {
   return (
     <div className="cookie" role="dialog" aria-label="Pliki cookies">
       <div>
-        <b>Pliki cookies.</b> Niezbędne zapamiętują Twoje odpowiedzi i zamówienie. Za Twoją zgodą użyjemy też Microsoft Clarity, żeby zobaczyć, jak korzystasz ze strony, i ją ulepszać.{" "}
-        <Link href="/polityka-prywatnosci" className="link u" style={{ fontWeight: 700 }}>Więcej</Link>
+        Używamy cookies i, za zgodą, Microsoft Clarity do ulepszania strony.{" "}
+        <Link href="/polityka-prywatnosci" className="link u">Więcej</Link>
       </div>
       <div style={{ display: "flex", gap: 8 }}>
-        <button className="btn-outline" style={{ flex: 1, minHeight: 46, fontSize: 15 }} onClick={() => choose(false)}>Tylko niezbędne</button>
-        <button className="btn" style={{ flex: 1, minHeight: 46, fontSize: 15 }} onClick={() => choose(true)}>Akceptuję</button>
+        <button className="btn-outline" style={{ flex: 1, minHeight: 40, fontSize: 14 }} onClick={() => choose(false)}>Odrzuć</button>
+        <button className="btn" style={{ flex: 1, minHeight: 40, fontSize: 14 }} onClick={() => choose(true)}>Akceptuję</button>
       </div>
     </div>
   )
