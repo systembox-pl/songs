@@ -6,6 +6,8 @@ import { PRICES } from "./catalog"
  * Meta Conversions API – zdarzenia wysyłane z serwera (także bez zgody cookies – decyzja Jerzego 9.12, polityka pkt 8a).
  * Zmienne (Vercel): META_PIXEL_ID (numer zbioru danych), META_CAPI_TOKEN (token dostępu),
  * opcjonalnie META_TEST_EVENT_CODE (kod z „Testuj zdarzenia” w Menedżerze zdarzeń – tylko do testów).
+ * Kod testowy można też podać w adresie strony: ?test_event_code=TEST12345 – przeglądarka przekazuje go serwerowi
+ * (dotyczy tylko zdarzeń tej osoby; nie jest tajny).
  * Bez tokenu (np. w podglądach) nic nie jest wysyłane.
  * Wartości zawsze netto: brutto / 1,23 (VAT 23%), PLN.
  */
@@ -41,6 +43,7 @@ export type MetaEvent = {
   url?: string
   time?: number
   user: MetaUser
+  test?: string
   custom?: { value?: number; currency?: string; content_ids?: string[]; content_type?: string; content_name?: string; num_items?: number; order_id?: string }
 }
 
@@ -91,7 +94,7 @@ export async function sendMeta(e: MetaEvent): Promise<boolean> {
         custom_data: e.custom,
       },
     ],
-    ...(process.env.META_TEST_EVENT_CODE ? { test_event_code: process.env.META_TEST_EVENT_CODE } : {}),
+    ...(testCode(e.test) ?? process.env.META_TEST_EVENT_CODE ? { test_event_code: testCode(e.test) ?? process.env.META_TEST_EVENT_CODE } : {}),
   }
   try {
     const res = await fetch(`https://graph.facebook.com/v21.0/${pixel}/events?access_token=${encodeURIComponent(token)}`, {
@@ -109,6 +112,9 @@ export async function sendMeta(e: MetaEvent): Promise<boolean> {
 }
 
 /** Identyfikator zdarzenia z przeglądarki (ten sam trafia do piksela – deduplikacja). */
+/** Kod z „Testuj zdarzenia” (np. TEST57028) przekazany z przeglądarki. */
+export const testCode = (v: unknown) => (typeof v === "string" && /^TEST[A-Za-z0-9]{2,20}$/.test(v) ? v : undefined)
+
 export const eventId = (v: unknown, fallback: string) => (typeof v === "string" && /^[A-Za-z0-9_.:-]{6,80}$/.test(v) ? v : fallback)
 
 /** Wartość zakupu dla Meta: netto, bez wysyłki, po rabatach (kwota z sesji Stripe). */

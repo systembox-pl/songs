@@ -26,9 +26,20 @@ export function captureFbclid() {
   }
 }
 
+/** Kod testowy z adresu (?test_event_code=TEST…) – pamiętany do końca wizyty. */
+function testCode() {
+  try {
+    const q = new URL(window.location.href).searchParams.get("test_event_code")
+    if (q && /^TEST[A-Za-z0-9]{2,20}$/.test(q)) sessionStorage.setItem("bs-meta-test", q)
+    return sessionStorage.getItem("bs-meta-test") || undefined
+  } catch {
+    return undefined
+  }
+}
+
 export function metaIds() {
   try {
-    return { fbc: getCookie("_fbc") || undefined, fbp: getCookie("_fbp") || undefined }
+    return { fbc: getCookie("_fbc") || undefined, fbp: getCookie("_fbp") || undefined, test: testCode() }
   } catch {
     return {}
   }

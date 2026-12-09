@@ -1,11 +1,11 @@
 import { NextResponse, after } from "next/server"
-import { eventId, reqUser, sendMeta } from "@/lib/meta"
+import { eventId, reqUser, sendMeta, testCode } from "@/lib/meta"
 
 export const runtime = "nodejs"
 
 // Zdarzenia z przeglądarki, które nie mają własnego żądania do API (start quizu) → Meta Conversions API.
 export async function POST(req: Request) {
-  let body: { event?: unknown; eventId?: unknown; url?: unknown; fbc?: unknown; fbp?: unknown; custom?: { content_name?: unknown } }
+  let body: { event?: unknown; eventId?: unknown; url?: unknown; fbc?: unknown; fbp?: unknown; test?: unknown; custom?: { content_name?: unknown } }
   try {
     body = await req.json()
   } catch {
@@ -21,6 +21,7 @@ export async function POST(req: Request) {
       id,
       url: typeof body.url === "string" ? body.url : undefined,
       user: reqUser(req, body),
+      test: testCode(body.test),
       custom: { content_name: name, content_type: "product" },
     }),
   )
