@@ -63,7 +63,10 @@ export function Home() {
     <div className="page">
       <section style={{ padding: "16px 24px 40px", display: "flex", flexDirection: "column", alignItems: "center", gap: 14, textAlign: "center" }}>
         <div className="logo" style={{ alignSelf: "flex-start" }}>Bambi Song</div>
-        <h1 className="h1" style={{ marginTop: 4 }}>Piosenka, w której dziecko usłyszy swoje imię</h1>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 4 }}>
+          <h1 className="h1" style={{ fontSize: 30, lineHeight: 1.12, textWrap: "balance" }}>Podaruj dziecku niezapomniane wspomnienia, do których będzie ciągle powracać</h1>
+          <p style={{ margin: 0, fontFamily: "var(--head)", fontWeight: 700, fontSize: 20, lineHeight: 1.2 }}>Piosenka, w której dziecko usłyszy swoje imię</p>
+        </div>
         <div style={{ position: "relative", width: 250 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={IMG.hero} alt="Dziecko w słuchawkach słucha piosenki" width={250} height={229} style={{ width: 250, height: "auto", display: "block" }} fetchPriority="high" />
