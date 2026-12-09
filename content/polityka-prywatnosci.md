@@ -27,23 +27,23 @@ Prosimy podawać tylko informacje potrzebne do stworzenia piosenki. Nie potrzebu
 **Informacje o dzieciach** otrzymujemy od osoby zamawiającej (rodzica, dziadka, członka rodziny, znajomego) i używamy ich wyłącznie do stworzenia zamówionych treści. Nie zakładamy kont dzieciom, nie kontaktujemy się z dziećmi i nie tworzymy profili dzieci.
 
 ## 4. Jak powstają piosenki – sztuczna inteligencja
-Teksty, melodie, śpiew i nagrania lektora tworzymy z wykorzystaniem narzędzi sztucznej inteligencji. W tym celu informacje z Formularza (bez danych kontaktowych osoby zamawiającej) przekazujemy dostawcom tych narzędzi: [nazwy dostawców AI – np. model językowy do tekstów, generator muzyki i głosu – do uzupełnienia przez TECH]. Nie podejmujemy wobec nikogo decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu, które wywoływałyby skutki prawne (art. 22 RODO).
+Teksty, melodie, śpiew i nagrania lektora tworzymy z wykorzystaniem narzędzi sztucznej inteligencji. W tym celu informacje z Formularza (bez danych kontaktowych osoby zamawiającej) przekazujemy dostawcom tych narzędzi: Anthropic PBC (modele językowe Claude – teksty), OpenAI (modele językowe i głosowe) oraz Google (model muzyczny Lyria 3). Nie podejmujemy wobec nikogo decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu, które wywoływałyby skutki prawne (art. 22 RODO).
 
 ## 5. Komu przekazujemy dane
 Dane mogą otrzymać podmioty, które pomagają nam prowadzić serwis, wyłącznie w zakresie potrzebnym do ich zadań:
 1. **Vercel Inc.** – hosting strony i przechowywanie zdjęć do Teledysku (serwery w UE – Frankfurt; podmiot z USA).
 2. **Stripe Payments Europe Ltd.** – obsługa płatności (BLIK, Przelewy24, karty, Apple Pay, Google Pay); Stripe częściowo przetwarza dane jako odrębny administrator.
-3. **Dostawcy narzędzi AI** – pkt 4.
+3. **Dostawcy narzędzi AI** – Anthropic, OpenAI, Google (pkt 4).
 4. **Google (YouTube)** – publikacja Teledysku jako filmu niepublicznego.
 5. **OVH (poczta e-mail) i SerwerSMS (bramka SMS)** – wysyłka wiadomości.
-6. **Narzędzia automatyzacji i powiadomień wewnętrznych** – n8n (system automatyzacji używany przez Administratora) oraz Telegram (powiadomienia dla obsługi o zamówieniach).
+6. **Hetzner Online GmbH** – serwer Administratora w centrum danych w Niemczech, na którym działa automatyzacja obsługi zamówień i powiadomienia wewnętrzne.
 7. **Microsoft (Clarity)** – analityka strony, tylko po zgodzie.
-8. **Przewoźnik** [Poczta Polska / InPost] – doręczenie Pendrive’a.
+8. **Przewoźnik** – Poczta Polska S.A. lub InPost sp. z o.o. – doręczenie Pendrive’a.
 9. **Biuro rachunkowe, kancelaria prawna, dostawcy IT** – w zakresie obsługi Administratora.
 10. Organy publiczne – gdy wymagają tego przepisy.
 
 ## 6. Przekazywanie danych poza EOG
-Niektórzy dostawcy (np. Vercel, Stripe, Google, Microsoft, [dostawcy AI], Telegram) mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym, w szczególności w USA. Odbywa się to na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework – dla podmiotów certyfikowanych) albo standardowych klauzul umownych. Kopię zabezpieczeń można uzyskać, pisząc na adres z pkt 1.
+Niektórzy dostawcy (np. Vercel, Stripe, Google, Microsoft, Anthropic, OpenAI) mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym, w szczególności w USA. Odbywa się to na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework – dla podmiotów certyfikowanych) albo standardowych klauzul umownych. Kopię zabezpieczeń można uzyskać, pisząc na adres z pkt 1.
 
 ## 7. Jak długo przechowujemy dane
 | Dane | Okres |
