@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 import { HERO_DEMO, IMG } from "@/lib/content"
 import { PRICES } from "@/lib/catalog"
 import { EMPTY, MAX_KIDS, MSG_MAX, OPTIONS, emailOk, forms, genitive, joinPl, kidNames, loadAnswers, messagePlaceholder, phoneOk, saveAnswers, type Answers } from "@/lib/quiz"
+import { metaIds, newEventId, pixelTrack, trackBoth } from "@/lib/meta-client"
 import { BackIcon, PauseIcon, PlayIcon, TopBar, usePlayer } from "./ui"
 
 const LAST = 9
@@ -76,7 +77,14 @@ export function Quiz() {
   useEffect(() => {
     const next = loadAnswers()
     const imie = params.get("imie")?.trim()
-    if (imie) next.kids = [{ ...next.kids[0], name: imie.slice(0, 40) }, ...next.kids.slice(1)]
+    // Imię ze strony głównej = nowe zamówienie dla jednego dziecka. Rodzeństwo z poprzedniej
+    // wizyty (zapisane w przeglądarce) usuwamy, bo krok 1 jest wtedy pomijany i puste pole zostałoby niewidoczne.
+    if (imie) {
+      const name = imie.slice(0, 40)
+      const prev = next.kids[0]
+      const same = prev && prev.name.trim().toLowerCase() === name.toLowerCase()
+      next.kids = [same ? { ...prev, name } : { name, sex: "", age: "" }]
+    }
     if (params.get("rodzenstwo") === "1" && next.kids.length < 2) next.kids = [...next.kids, { name: "", sex: "", age: "" }]
     setA(next)
     const krok = Number(params.get("krok"))
@@ -84,6 +92,15 @@ export function Quiz() {
     else if (krok >= 1 && krok <= LAST) setStep(krok)
     setOther({ from: !!next.fromOther, occ: !!next.occOther, mood: !!next.moodOther, style: !!next.styleOther, likes: !!next.likesOther })
     setReady(true)
+    // Meta: start quizu = „Wyświetl zawartość” (raz na wizytę)
+    try {
+      if (!sessionStorage.getItem("bs-vc")) {
+        sessionStorage.setItem("bs-vc", "1")
+        trackBoth("ViewContent", { content_name: "quiz" })
+      }
+    } catch {
+      /* ignore */
+    }
   }, [params])
 
   useEffect(() => {
@@ -161,9 +178,11 @@ export function Quiz() {
     setSending(true)
     setSendErr("")
     try {
-      const res = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: a, page: window.location.href }) })
+      const eventId = newEventId("lead")
+      const res = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: a, page: window.location.href, eventId, ...metaIds() }) })
       const d = await res.json().catch(() => ({}))
       if (!res.ok || !d.id) throw new Error(d.error || "lead")
+      pixelTrack("CompleteRegistration", eventId, { content_name: "quiz" })
       try {
         sessionStorage.setItem("bs-lead", d.id)
         localStorage.setItem("bs-lead", d.id)

@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { captureFbclid, loadPixel } from "@/lib/meta-client"
 
 const KEY = "bs-cookies"
 const CLARITY_ID = "zp9d5z6492"
@@ -21,22 +22,26 @@ function loadClarity() {
   document.head.appendChild(s)
 }
 
-/** Baner cookies: Microsoft Clarity ładuje się dopiero po zgodzie (polityka prywatności pkt 8). */
-export function CookieConsent() {
+/** Baner cookies: narzędzia analityczne i marketingowe (Clarity, piksel Meta) ładują się dopiero po zgodzie – lista w polityce prywatności pkt 8. */
+export function CookieConsent({ pixelId = "" }: { pixelId?: string }) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
+    captureFbclid() // identyfikator kliknięcia w reklamę – do zdarzeń z serwera (polityka pkt 8a)
     let v: string | null = null
     try {
       v = localStorage.getItem(KEY)
     } catch {
       /* ignore */
     }
-    if (v === "yes") loadClarity()
+    if (v === "yes") {
+      loadClarity()
+      loadPixel(pixelId)
+    }
     else if (v !== "no") setOpen(true)
     const reopen = () => setOpen(true)
     document.addEventListener("bs-cookies", reopen)
     return () => document.removeEventListener("bs-cookies", reopen)
-  }, [])
+  }, [pixelId])
 
   const choose = (yes: boolean) => {
     let prev: string | null = null
@@ -47,20 +52,23 @@ export function CookieConsent() {
       /* ignore */
     }
     setOpen(false)
-    if (yes) loadClarity()
-    else if (prev === "yes") window.location.reload() // wycofanie zgody – zatrzymanie Clarity
+    if (yes) {
+      loadClarity()
+      loadPixel(pixelId)
+    }
+    else if (prev === "yes") window.location.reload() // wycofanie zgody – zatrzymanie Clarity i piksela
   }
 
   if (!open) return null
   return (
     <div className="cookie" role="dialog" aria-label="Pliki cookies">
       <div>
-        <b>Pliki cookies.</b> Niezbędne zapamiętują Twoje odpowiedzi i zamówienie. Za Twoją zgodą użyjemy też Microsoft Clarity, żeby zobaczyć, jak korzystasz ze strony, i ją ulepszać.{" "}
-        <Link href="/polityka-prywatnosci" className="link u" style={{ fontWeight: 700 }}>Więcej</Link>
+        Używamy cookies niezbędnych, a za Twoją zgodą także analitycznych i marketingowych.{" "}
+        <Link href="/polityka-prywatnosci" className="link u">Więcej</Link>
       </div>
       <div style={{ display: "flex", gap: 8 }}>
-        <button className="btn-outline" style={{ flex: 1, minHeight: 46, fontSize: 15 }} onClick={() => choose(false)}>Tylko niezbędne</button>
-        <button className="btn" style={{ flex: 1, minHeight: 46, fontSize: 15 }} onClick={() => choose(true)}>Akceptuję</button>
+        <button className="btn-outline" style={{ flex: 1, minHeight: 40, fontSize: 14 }} onClick={() => choose(false)}>Odrzuć</button>
+        <button className="btn" style={{ flex: 1, minHeight: 40, fontSize: 14 }} onClick={() => choose(true)}>Akceptuję</button>
       </div>
     </div>
   )

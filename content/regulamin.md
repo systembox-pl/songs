@@ -20,7 +20,9 @@ Obowiązuje od: [data publikacji]
 ## § 3. Postanowienia ogólne
 1. Regulamin określa zasady składania zamówień, zawierania i wykonywania umów, płatności, reklamacji i odstąpienia od umowy.
 2. Do korzystania ze Sklepu potrzebne są: urządzenie z dostępem do internetu, aktualna przeglądarka internetowa, aktywny adres e-mail i numer telefonu komórkowego.
-3. Klient nie może dostarczać treści o charakterze bezprawnym. W szczególności w Formularzu nie wolno wpisywać treści obraźliwych, naruszających dobra osobiste lub prawa osób trzecich, w tym nazw postaci z bajek, filmów i innych utworów chronionych prawem autorskim.
+3. Klient nie może dostarczać treści o charakterze bezprawnym. W szczególności w Formularzu nie wolno wpisywać treści obraźliwych, naruszających dobra osobiste, prywatność lub prawa osób trzecich, w tym nazw postaci z bajek, filmów i innych utworów chronionych prawem autorskim.
+4. Klient odpowiada za to, że może przekazać Sprzedawcy dane osób wskazanych w Formularzu (np. dziecka) i zdjęcia do Teledysku.
+5. Jeżeli zamówienie zawiera treści, o których mowa w ust. 3, Sprzedawca może je pominąć albo odmówić wykonania zamówienia – wtedy niezwłocznie zwraca całą zapłaconą kwotę.
 
 ## § 4. Produkty i ceny
 1. Ceny w Sklepie są cenami brutto (zawierają VAT) w złotych polskich:
@@ -35,6 +37,7 @@ Obowiązuje od: [data publikacji]
 2. Cena podana przy zamówieniu jest wiążąca od chwili złożenia zamówienia. Kody rabatowe wpisuje się na stronie płatności; warunki każdego kodu określa jego opis.
 3. **Piosenki, Bajki i Teledyski są tworzone z wykorzystaniem narzędzi sztucznej inteligencji** (tekst, melodia, śpiew, lektor) na podstawie informacji podanych przez Klienta.
 4. Piosenka nie zawiera postaci, tytułów ani fragmentów cudzych utworów. Sprzedawca może pominąć w Produkcie cyfrowym informacje z Formularza, które naruszałyby § 3 ust. 3.
+5. Produkty cyfrowe powstają na podstawie odpowiedzi z Formularza, ale są utworami twórczymi: Sprzedawca nie gwarantuje dosłownego użycia każdego słowa z Formularza, a melodia, barwa głosu i aranżacja mogą różnić się od wyobrażeń Klienta. Odmienne oczekiwania artystyczne Klienta same w sobie nie oznaczają niezgodności z umową. Za niezgodność uznaje się w szczególności błędne imię, błędną płeć lub nadawcę, brak przesłania podanego w Formularzu albo wady techniczne nagrania.
 
 ## § 5. Zamówienie i zawarcie umowy
 1. Klient wypełnia Formularz, podaje imię, adres e-mail i numer telefonu, akceptuje Regulamin i Politykę prywatności, a na stronie zamówienia wybiera ewentualne dodatki.
@@ -53,9 +56,11 @@ Obowiązuje od: [data publikacji]
 2. **Bajka:** w ciągu [… dni roboczych] od zaksięgowania płatności, e-mailem i SMS-em.
 3. **Teledysk:** w ciągu [… dni roboczych] od dostarczenia przez Klienta zdjęć. Link do przesłania zdjęć Klient otrzymuje po zapłacie (na stronie podziękowania oraz e-mailem). Teledysk jest publikowany w serwisie YouTube jako film **niepubliczny** – dostępny wyłącznie dla osób, które znają link.
 4. **Brak zdjęć do Teledysku:** jeżeli Klient nie prześle zdjęć w ciągu [30] dni od zapłaty, mimo przypomnień wysłanych e-mailem i SMS-em, Teledysk nie zostanie wykonany, a cena Teledysku nie podlega zwrotowi.
-5. **Pendrive:** wysyłany dopiero, gdy wszystkie zamówione Produkty cyfrowe są gotowe; zawiera wszystko, co Klient zamówił. Dostawa na terenie Polski za pośrednictwem [Poczty Polskiej / InPost]; zwykle [1–3 dni robocze] od nadania. Numer przesyłki Klient otrzymuje e-mailem.
+5. **Pendrive:** wysyłany dopiero, gdy wszystkie zamówione Produkty cyfrowe są gotowe; zawiera wszystko, co Klient zamówił. Dostawa na terenie Polski za pośrednictwem Poczty Polskiej lub InPost; zwykle [1–3 dni robocze] od nadania. Numer przesyłki Klient otrzymuje e-mailem.
 6. **Zamówienia przed Świętami:** zamówienia świąteczne przyjmujemy do 22.12. Sprzedawca dokłada starań, aby Produkty dotarły przed Świętami, jednak **nie gwarantuje** dostarczenia Pendrive’a ani Teledysku przed 24.12.
 7. Klient odpowiada za poprawność adresu e-mail, numeru telefonu i adresu dostawy. Gdy wiadomość nie dotrze, Klient powinien sprawdzić folder spam/oferty i skontaktować się ze Sprzedawcą.
+8. Strona z Piosenką (odsłuch i pobieranie) jest dostępna pod unikalnym linkiem przez co najmniej 12 miesięcy od dostarczenia. Zalecamy pobranie pliku MP3 i zachowanie własnej kopii.
+9. Przy chwilowej niedostępności usług zewnętrznych (np. dostawców narzędzi AI, płatności lub hostingu) Sprzedawca niezwłocznie informuje Klienta o opóźnieniu. Jeżeli Piosenka nie zostanie dostarczona w terminie z ust. 1, Klient może odstąpić od umowy i otrzymać zwrot całej zapłaconej kwoty.
 
 ## § 8. Poprawka
 1. Klient może raz, bez dopłaty, poprosić o poprawkę Piosenki, jeżeli imię dziecka zostało błędnie wymówione lub Piosenka zawiera błąd względem danych podanych w Formularzu (np. błędne imię, płeć, nadawca).
@@ -74,13 +79,14 @@ Obowiązuje od: [data publikacji]
 1. Sprzedawca odpowiada za zgodność Produktów cyfrowych i Pendrive’a z umową na zasadach ustawy o prawach konsumenta (w tym rozdziałów 5a i 5b) – wobec Konsumentów i Przedsiębiorców na prawach konsumenta.
 2. Reklamację można złożyć e-mailem na kontakt@bambisong.com lub pocztą. Prosimy podać: numer zamówienia, opis problemu i oczekiwane rozwiązanie.
 3. Sprzedawca odpowiada na reklamację w ciągu 14 dni od jej otrzymania.
-4. W przypadku Klientów niebędących Konsumentami ani Przedsiębiorcami na prawach konsumenta odpowiedzialność Sprzedawcy jest ograniczona do ceny zamówienia, a rękojmia jest wyłączona w granicach prawa.
+4. Przy uznanej reklamacji Sprzedawca w pierwszej kolejności poprawia Produkt cyfrowy albo tworzy go ponownie. Jeżeli nie jest to możliwe albo nie usuwa niezgodności, Klient może żądać obniżenia ceny lub odstąpić od umowy i otrzymać zwrot pieniędzy – na zasadach ustawy o prawach konsumenta.
+5. W przypadku Klientów niebędących Konsumentami ani Przedsiębiorcami na prawach konsumenta odpowiedzialność Sprzedawcy jest ograniczona do ceny zamówienia, a rękojmia jest wyłączona w granicach prawa.
 
 ## § 11. Prawa do Produktów cyfrowych
-1. Klient może korzystać z Produktów cyfrowych do **użytku prywatnego**: odtwarzać, przechowywać, kopiować na własne urządzenia, udostępniać bliskim i znajomym (także przez link) oraz wręczać jako prezent.
-2. Korzystanie komercyjne (np. sprzedaż, reklama, publiczne odtwarzanie w celach zarobkowych, wykorzystanie w treściach monetyzowanych) wymaga zgody Sprzedawcy.
-3. Sprzedawca nie wykorzystuje Produktów cyfrowych tworzonych dla Klientów publicznie (np. jako przykłady na stronie lub w reklamach) bez odrębnej zgody Klienta.
-4.
+1. Klient może korzystać z Produktów cyfrowych do **użytku prywatnego**: odtwarzać, przechowywać, kopiować na własne urządzenia, udostępniać bliskim i znajomym (także przez link), wręczać jako prezent, odtwarzać na prywatnych uroczystościach oraz używać w prywatnych filmach, także publikowanych w mediach społecznościowych bez zarabiania na nich.
+2. Korzystanie komercyjne (np. odsprzedaż, reklama, publiczne odtwarzanie w celach zarobkowych, wykorzystanie w treściach monetyzowanych, rejestracja w serwisach muzycznych lub systemach identyfikacji treści) wymaga zgody Sprzedawcy.
+3. Z uwagi na udział narzędzi sztucznej inteligencji Sprzedawca nie gwarantuje wyłączności ani ochrony prawnoautorskiej każdego elementu Produktu cyfrowego (np. melodii lub aranżacji).
+4. Sprzedawca nie wykorzystuje Produktów cyfrowych tworzonych dla Klientów publicznie (np. jako przykłady na stronie lub w reklamach) bez odrębnej zgody Klienta.
 
 ## § 12. Zdjęcia i dane dzieci
 1. Przesyłając zdjęcia do Teledysku, Klient oświadcza, że ma prawo do ich wykorzystania oraz zgodę osób widocznych na zdjęciach (lub ich przedstawicieli ustawowych) na wykorzystanie ich wizerunku w Teledysku.

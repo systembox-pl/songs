@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server"
+import { NextResponse, after } from "next/server"
+import { eventId, net, purchaseValue, reqUser, sendMeta } from "@/lib/meta"
 import Stripe from "stripe"
 import { lineItems, total, type Selection } from "@/lib/catalog"
 import { cleanAnswers, isProd, leadPayload, newId, origin, postWebhook, validLead } from "@/lib/server"
@@ -25,7 +26,7 @@ async function secondSongOk(s: Stripe | null, sessionId: unknown, email: string)
 // „Zamawiam i płacę” → sesja Stripe Checkout (PLN; BLIK, P24, karta, Apple/Google Pay – według metod włączonych w panelu Stripe).
 // Bez checkboxa zgody na stronie (decyzja Jerzego 7.12) – informacja o braku odstąpienia jest w regulaminie i FAQ.
 export async function POST(req: Request) {
-  let body: { answers?: unknown; sel?: Partial<Selection>; leadId?: unknown; extra?: unknown; secondOf?: unknown }
+  let body: { answers?: unknown; sel?: Partial<Selection>; leadId?: unknown; extra?: unknown; secondOf?: unknown; eventId?: unknown; url?: unknown; fbc?: unknown; fbp?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -45,6 +46,20 @@ export async function POST(req: Request) {
   const f = forms(a)
   const forWhom = f.D ? `dla ${f.D}` : `– ${f.M}`
   const base = origin(req)
+
+  // Meta: „Przejście do kasy” – wartość netto produktów (bez wysyłki)
+  const mu = reqUser(req, body)
+  const productsGross = items.filter((i) => i.key !== "shipping").reduce((sum, i) => sum + i.price, 0)
+  const pageUrl = typeof body.url === "string" ? body.url.slice(0, 500) : `${base}/zamowienie`
+  after(() =>
+    sendMeta({
+      name: "InitiateCheckout",
+      id: eventId(body.eventId, `checkout_${orderId}`),
+      url: pageUrl,
+      user: { ...mu, email: a.email, phone: a.phone, firstName: a.buyer, externalId: leadId },
+      custom: { value: net(productsGross), currency: "PLN", content_ids: items.filter((i) => i.key !== "shipping").map((i) => i.key), content_type: "product", num_items: items.filter((i) => i.key !== "shipping").length },
+    }),
+  )
 
   await postWebhook(process.env.ORDER_WEBHOOK_URL ?? process.env.LEAD_WEBHOOK_URL, leadPayload(leadId, a, { status: "checkout", order: orderId, items: items.map((i) => i.key), total: total(items), second_song: second }))
 
@@ -74,7 +89,21 @@ export async function POST(req: Request) {
       })),
       allow_promotion_codes: true,
       ...(sel.pendrive ? { shipping_address_collection: { allowed_countries: ["PL"] } } : {}),
-      metadata: { order: orderId, lead: leadId, kid: joinPl(kidNames(a)).slice(0, 200), items: items.map((i) => i.key).join(","), second: second ? "1" : "0" },
+      metadata: {
+        order: orderId,
+        lead: leadId,
+        kid: joinPl(kidNames(a)).slice(0, 200),
+        items: items.map((i) => i.key).join(","),
+        second: second ? "1" : "0",
+        // do zdarzenia „Zakup” w Meta (webhook nie zna przeglądarki klienta)
+        buyer: a.buyer.slice(0, 100),
+        phone: a.phone.slice(0, 30),
+        ip: (mu.ip ?? "").slice(0, 100),
+        ua: (mu.ua ?? "").slice(0, 490),
+        fbc: (mu.fbc ?? "").slice(0, 300),
+        fbp: (mu.fbp ?? "").slice(0, 300),
+        url: pageUrl,
+      },
       payment_intent_data: { metadata: { order: orderId, lead: leadId } },
       success_url: `${base}/dziekujemy?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: extra ? `${base}/dziekujemy?order=${leadId}` : `${base}/zamowienie`,
@@ -98,6 +127,7 @@ export async function GET(req: Request) {
       order: session.metadata?.order ?? "",
       items: (session.metadata?.items ?? "").split(",").filter(Boolean),
       total: (session.amount_total ?? 0) / 100,
+      value: purchaseValue(session),
     })
   } catch {
     return NextResponse.json({ error: "not_found" }, { status: 404 })

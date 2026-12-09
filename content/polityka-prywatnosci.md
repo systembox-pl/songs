@@ -23,27 +23,30 @@ Prosimy podawać tylko informacje potrzebne do stworzenia piosenki. Nie potrzebu
 | Rozpatrywanie reklamacji, odstąpień, dochodzenie i obrona przed roszczeniami | art. 6 ust. 1 lit. f – prawnie uzasadniony interes |
 | Prowadzenie księgowości i rozliczeń podatkowych | art. 6 ust. 1 lit. c – obowiązek prawny |
 | Statystyki i ulepszanie strony (narzędzia analityczne) | art. 6 ust. 1 lit. a – zgoda wyrażona w banerze cookies |
+| Reklama i remarketing w serwisach Meta (Facebook, Instagram) – piksel Meta w przeglądarce | art. 6 ust. 1 lit. a – zgoda wyrażona w banerze cookies |
+| Pomiar skuteczności reklam i ich optymalizacja – przekazanie Meta informacji o zdarzeniach w Sklepie (np. zakup) z naszego serwera (Conversions API) | art. 6 ust. 1 lit. f – prawnie uzasadniony interes (ocena, które reklamy prowadzą do sprzedaży); można wnieść sprzeciw (pkt 9) |
 
 **Informacje o dzieciach** otrzymujemy od osoby zamawiającej (rodzica, dziadka, członka rodziny, znajomego) i używamy ich wyłącznie do stworzenia zamówionych treści. Nie zakładamy kont dzieciom, nie kontaktujemy się z dziećmi i nie tworzymy profili dzieci.
 
 ## 4. Jak powstają piosenki – sztuczna inteligencja
-Teksty, melodie, śpiew i nagrania lektora tworzymy z wykorzystaniem narzędzi sztucznej inteligencji. W tym celu informacje z Formularza (bez danych kontaktowych osoby zamawiającej) przekazujemy dostawcom tych narzędzi: [nazwy dostawców AI – np. model językowy do tekstów, generator muzyki i głosu – do uzupełnienia przez TECH]. Nie podejmujemy wobec nikogo decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu, które wywoływałyby skutki prawne (art. 22 RODO).
+Teksty, melodie, śpiew i nagrania lektora tworzymy z wykorzystaniem narzędzi sztucznej inteligencji. W tym celu informacje z Formularza (bez danych kontaktowych osoby zamawiającej) przekazujemy dostawcom tych narzędzi: Anthropic PBC (modele językowe Claude – teksty), OpenAI (modele językowe i głosowe) oraz Google (model muzyczny Lyria 3). Nie podejmujemy wobec nikogo decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu, które wywoływałyby skutki prawne (art. 22 RODO).
 
 ## 5. Komu przekazujemy dane
 Dane mogą otrzymać podmioty, które pomagają nam prowadzić serwis, wyłącznie w zakresie potrzebnym do ich zadań:
 1. **Vercel Inc.** – hosting strony i przechowywanie zdjęć do Teledysku (serwery w UE – Frankfurt; podmiot z USA).
 2. **Stripe Payments Europe Ltd.** – obsługa płatności (BLIK, Przelewy24, karty, Apple Pay, Google Pay); Stripe częściowo przetwarza dane jako odrębny administrator.
-3. **Dostawcy narzędzi AI** – pkt 4.
+3. **Dostawcy narzędzi AI** – Anthropic, OpenAI, Google (pkt 4).
 4. **Google (YouTube)** – publikacja Teledysku jako filmu niepublicznego.
 5. **OVH (poczta e-mail) i SerwerSMS (bramka SMS)** – wysyłka wiadomości.
-6. **Narzędzia automatyzacji i powiadomień wewnętrznych** – n8n (system automatyzacji używany przez Administratora) oraz Telegram (powiadomienia dla obsługi o zamówieniach).
+6. **Hetzner Online GmbH** – serwer Administratora w centrum danych w Niemczech, na którym działa automatyzacja obsługi zamówień i powiadomienia wewnętrzne.
 7. **Microsoft (Clarity)** – analityka strony, tylko po zgodzie.
-8. **Przewoźnik** [Poczta Polska / InPost] – doręczenie Pendrive’a.
-9. **Biuro rachunkowe, kancelaria prawna, dostawcy IT** – w zakresie obsługi Administratora.
-10. Organy publiczne – gdy wymagają tego przepisy.
+8. **Meta Platforms Ireland Ltd.** – reklamy w serwisach Facebook i Instagram oraz pomiar ich skuteczności (pkt 8a).
+9. **Przewoźnik** – Poczta Polska S.A. lub InPost sp. z o.o. – doręczenie Pendrive’a.
+10. **Biuro rachunkowe, kancelaria prawna, dostawcy IT** – w zakresie obsługi Administratora.
+11. Organy publiczne – gdy wymagają tego przepisy.
 
 ## 6. Przekazywanie danych poza EOG
-Niektórzy dostawcy (np. Vercel, Stripe, Google, Microsoft, [dostawcy AI], Telegram) mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym, w szczególności w USA. Odbywa się to na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework – dla podmiotów certyfikowanych) albo standardowych klauzul umownych. Kopię zabezpieczeń można uzyskać, pisząc na adres z pkt 1.
+Niektórzy dostawcy (np. Vercel, Stripe, Google, Microsoft, Meta, Anthropic, OpenAI) mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym, w szczególności w USA. Odbywa się to na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework – dla podmiotów certyfikowanych) albo standardowych klauzul umownych. Kopię zabezpieczeń można uzyskać, pisząc na adres z pkt 1.
 
 ## 7. Jak długo przechowujemy dane
 | Dane | Okres |
@@ -59,7 +62,14 @@ Niektórzy dostawcy (np. Vercel, Stripe, Google, Microsoft, [dostawcy AI], Teleg
 ## 8. Pliki cookies i podobne technologie
 1. **Niezbędne** – zapamiętują odpowiedzi w Formularzu i przebieg zamówienia, zapewniają bezpieczeństwo płatności. Nie wymagają zgody.
 2. **Analityczne – Microsoft Clarity** – pokazują, jak użytkownicy korzystają ze strony (np. mapy kliknięć, nagrania sesji z ukrytymi danymi wpisywanymi w pola). Używamy ich **tylko po zgodzie** wyrażonej w banerze cookies.
-3. Zgodę można w każdej chwili zmienić lub wycofać w „Ustawieniach cookies” (link w stopce strony) lub w przeglądarce.
+3. **Marketingowe – piksel Meta** – pozwala mierzyć skuteczność reklam w serwisach Facebook i Instagram oraz kierować reklamy do osób, które odwiedziły stronę. Używamy go **tylko po zgodzie** wyrażonej w banerze cookies.
+4. Zgodę można w każdej chwili zmienić lub wycofać w „Ustawieniach cookies” (link w stopce strony) lub w przeglądarce.
+
+## 8a. Meta Conversions API (przekazywanie zdarzeń z serwera)
+1. Niezależnie od piksela nasz serwer przekazuje Meta Platforms Ireland Ltd. informacje o wybranych zdarzeniach w Sklepie: rozpoczęcie Formularza, jego wypełnienie, przejście do płatności i zakup – wraz z wartością zamówienia (netto).
+2. Razem ze zdarzeniem przekazujemy: adres e-mail i numer telefonu osoby zamawiającej oraz jej imię, a przy zamówieniu Pendrive’a także nazwisko, miejscowość i kod pocztowy – **w postaci zaszyfrowanej funkcją skrótu (SHA-256)**; ponadto adres IP, informacje o przeglądarce, adres odwiedzanej strony, identyfikator kliknięcia w reklamę (gdy klient trafił do Sklepu z reklamy) i identyfikator zamówienia. **Nie przekazujemy żadnych informacji o dziecku** ani treści Formularza.
+3. Meta wykorzystuje te dane do dopasowania zdarzenia do konta w swoich serwisach, pomiaru skuteczności i optymalizacji reklam. W tym zakresie Meta i Administrator są współadministratorami; zasady przetwarzania przez Meta opisuje polityka prywatności Meta (facebook.com/privacy/policy).
+4. Podstawą jest prawnie uzasadniony interes Administratora (art. 6 ust. 1 lit. f RODO). Możesz wnieść sprzeciw, pisząc na adres z pkt 1 – wtedy przestaniemy przekazywać Twoje dane do Meta.
 
 ## 9. Twoje prawa
 Masz prawo do: dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia danych, sprzeciwu wobec przetwarzania opartego na uzasadnionym interesie oraz do wycofania zgody w dowolnym momencie (bez wpływu na zgodność z prawem przetwarzania przed wycofaniem). Aby skorzystać z praw, napisz na kontakt@bambisong.com.
