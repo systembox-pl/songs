@@ -3,7 +3,7 @@ import { CookieConsent } from "@/components/cookies"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Piosenka z imieniem dziecka – kołysanka, prezent, piosenka na co dzień | Bambi Song",
+  title: "Piosenka z imieniem dziecka – prezent, do którego będzie wracać latami | Bambi Song",
   description: "Spersonalizowana piosenka dla dziecka: z imieniem, tym, co lubi, i Twoimi słowami. 47 zł, zwykle gotowa w 2 godziny.",
   openGraph: { title: "Posłuchaj: piosenka, w której dziecko słyszy swoje imię", images: ["/img/hero-sluchawki.webp"] },
   // Przed startem marki strona nie jest indeksowana.
