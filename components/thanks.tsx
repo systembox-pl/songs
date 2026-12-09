@@ -6,6 +6,7 @@ import { PRICES } from "@/lib/catalog"
 import { IMG } from "@/lib/content"
 import { EMPTY, forms, loadAnswers, saveAnswers, taleTitle, type Kid } from "@/lib/quiz"
 import { ORDER_KEY, SECOND_KEY } from "./order"
+import { metaIds, pixelTrack } from "@/lib/meta-client"
 import { Footer } from "./ui"
 
 type Saved = { leadId?: string; kids?: Kid[]; email?: string }
@@ -36,6 +37,18 @@ export function Thanks() {
       .then((r) => r.json())
       .then((d) => {
         setSt({ state: d.paid ? "paid" : d.order ? "pending" : "unknown", order: d.order ?? s.leadId ?? "", items: d.items?.length ? d.items : fromSel })
+        // Meta: „Zakup” w pikselu (ten sam identyfikator co z serwera; raz na zamówienie)
+        if (d.paid) {
+          try {
+            const k = `bs-px-${sid}`
+            if (!localStorage.getItem(k)) {
+              localStorage.setItem(k, "1")
+              pixelTrack("Purchase", `purchase_${sid}`, { value: d.value, currency: "PLN", content_ids: (d.items ?? []).filter((x: string) => x !== "shipping"), content_type: "product" })
+            }
+          } catch {
+            /* ignore */
+          }
+        }
         // opłacona piosenka → druga piosenka dla rodzeństwa za 37 zł (weryfikacja po stronie serwera)
         if (d.paid && (d.items ?? []).some((k: string) => k === "song" || k === "pakiet")) {
           try {
@@ -66,7 +79,7 @@ export function Thanks() {
     setBuying(true)
     setBuyErr("")
     try {
-      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: loadAnswers(), sel: { tale: true }, leadId: saved.leadId, extra: true }) })
+      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: loadAnswers(), sel: { tale: true }, leadId: saved.leadId, extra: true, url: window.location.href, ...metaIds() }) })
       const d = await res.json().catch(() => ({}))
       if (!res.ok || !d.url) throw new Error()
       window.location.href = d.url

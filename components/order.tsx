@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 import { ITEM_NAMES, PAKIET_FULL, PRICES, lineItems, total, zl, type Selection } from "@/lib/catalog"
 import { HERO_DEMO, IMG } from "@/lib/content"
 import { forms, imageSentence, loadAnswers, songTitle, taleTitle, val, type Answers } from "@/lib/quiz"
+import { metaIds, newEventId, pixelTrack } from "@/lib/meta-client"
 import { BackIcon, PauseIcon, PayRow, PlayIcon, TopBar, usePlayer } from "./ui"
 
 export const ORDER_KEY = "bs-order"
@@ -76,9 +77,13 @@ export function Order() {
       /* ignore */
     }
     try {
-      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: a, sel, leadId, secondOf: isSecond ? second : undefined }) })
+      const eventId = newEventId("checkout")
+      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: a, sel, leadId, secondOf: isSecond ? second : undefined, eventId, url: window.location.href, ...metaIds() }) })
       const d = await res.json().catch(() => ({}))
       if (!res.ok || !d.url) throw new Error(d.error)
+      // Meta: wartość netto produktów (bez wysyłki) – tak samo liczy serwer
+      const products = items.filter((i) => i.key !== "shipping")
+      pixelTrack("InitiateCheckout", eventId, { value: Math.round((products.reduce((s, i) => s + i.price, 0) / 1.23) * 100) / 100, currency: "PLN", content_ids: products.map((i) => i.key), content_type: "product", num_items: products.length })
       window.location.href = d.url
     } catch {
       setPayErr("Nie udało się otworzyć płatności. Spróbuj jeszcze raz za chwilę.")

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { purchaseValue, sendMeta } from "@/lib/meta"
 import Stripe from "stripe"
 import { postWebhook } from "@/lib/server"
 
@@ -45,6 +46,37 @@ export async function POST(req: Request) {
       shipping: shipping ? { name: shipping.name, ...shipping.address } : null,
       livemode: event.livemode,
     })
+    // Meta: „Zakup” – tylko opłacone; ten sam identyfikator co piksel na stronie podziękowania (purchase_<sesja>)
+    if (status === "paid") {
+      const m = s.metadata ?? {}
+      const fullName = (shipping?.name ?? "").trim().split(/\s+/)
+      await sendMeta({
+        name: "Purchase",
+        id: `purchase_${s.id}`,
+        time: s.created,
+        url: m.url || undefined,
+        user: {
+          email: s.customer_details?.email ?? s.customer_email ?? undefined,
+          phone: m.phone || s.customer_details?.phone || undefined,
+          firstName: m.buyer || fullName[0],
+          lastName: fullName.length > 1 ? fullName[fullName.length - 1] : undefined,
+          city: shipping?.address?.city ?? undefined,
+          zip: shipping?.address?.postal_code ?? undefined,
+          externalId: m.lead || undefined,
+          ip: m.ip || undefined,
+          ua: m.ua || undefined,
+          fbc: m.fbc || undefined,
+          fbp: m.fbp || undefined,
+        },
+        custom: {
+          value: purchaseValue(s),
+          currency: "PLN",
+          content_ids: (m.items ?? "").split(",").filter((k) => k && k !== "shipping"),
+          content_type: "product",
+          order_id: m.order || undefined,
+        },
+      })
+    }
     // Gdy nie da się przekazać dalej, Stripe ponowi próbę (do 3 dni).
     if (!ok && (process.env.ORDER_WEBHOOK_URL ?? process.env.LEAD_WEBHOOK_URL)) return NextResponse.json({ error: "forward_failed" }, { status: 502 })
     if (!ok) console.warn(`[stripe] ${status} ${s.metadata?.order}: brak ORDER_WEBHOOK_URL/LEAD_WEBHOOK_URL`)
