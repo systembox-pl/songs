@@ -37,7 +37,7 @@ Dane mogą otrzymać podmioty, które pomagają nam prowadzić serwis, wyłączn
 2. **Stripe Payments Europe Ltd.** – obsługa płatności (BLIK, Przelewy24, karty, Apple Pay, Google Pay); Stripe częściowo przetwarza dane jako odrębny administrator.
 3. **Dostawcy narzędzi AI** – Anthropic, OpenAI, Google (pkt 4).
 4. **Google (YouTube)** – publikacja Teledysku jako filmu niepublicznego.
-5. **OVH (poczta e-mail) i SerwerSMS (bramka SMS)** – wysyłka wiadomości.
+5. **Resend (Plus Five Five, Inc.) – wysyłka e-maili do Klientów; OVH (skrzynka pocztowa) i SerwerSMS (bramka SMS)** – wysyłka i odbiór wiadomości.
 6. **Hetzner Online GmbH** – serwer Administratora w centrum danych w Niemczech, na którym działa automatyzacja obsługi zamówień i powiadomienia wewnętrzne.
 7. **Microsoft (Clarity)** – analityka strony, tylko po zgodzie.
 8. **Meta Platforms Ireland Ltd.** – reklamy w serwisach Facebook i Instagram oraz pomiar ich skuteczności (pkt 8a).
@@ -46,7 +46,7 @@ Dane mogą otrzymać podmioty, które pomagają nam prowadzić serwis, wyłączn
 11. Organy publiczne – gdy wymagają tego przepisy.
 
 ## 6. Przekazywanie danych poza EOG
-Niektórzy dostawcy (np. Vercel, Stripe, Google, Microsoft, Meta, Anthropic, OpenAI) mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym, w szczególności w USA. Odbywa się to na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework – dla podmiotów certyfikowanych) albo standardowych klauzul umownych. Kopię zabezpieczeń można uzyskać, pisząc na adres z pkt 1.
+Niektórzy dostawcy (np. Vercel, Stripe, Resend, Google, Microsoft, Meta, Anthropic, OpenAI) mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym, w szczególności w USA. Odbywa się to na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework – dla podmiotów certyfikowanych) albo standardowych klauzul umownych. Kopię zabezpieczeń można uzyskać, pisząc na adres z pkt 1.
 
 ## 7. Jak długo przechowujemy dane
 | Dane | Okres |
