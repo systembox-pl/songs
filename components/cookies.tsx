@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { captureFbclid, loadPixel } from "@/lib/meta-client"
 
 const KEY = "bs-cookies"
@@ -48,6 +48,25 @@ export function CookieConsent({ pixelId = "" }: { pixelId?: string }) {
   const [open, setOpen] = useState(false)
   const [custom, setCustom] = useState(false)
   const [prefs, setPrefs] = useState<Prefs>({ a: false, m: false })
+  const box = useRef<HTMLDivElement>(null)
+
+  // Baner jest u góry; treść strony przesuwa się o jego wysokość, więc przyciski na dole są zawsze widoczne.
+  useEffect(() => {
+    const root = document.documentElement
+    const el = box.current
+    if (!open || !el) {
+      root.style.setProperty("--cookie-h", "0px")
+      return
+    }
+    const set = () => root.style.setProperty("--cookie-h", `${el.offsetHeight + 16}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      root.style.setProperty("--cookie-h", "0px")
+    }
+  }, [open, custom])
 
   useEffect(() => {
     captureFbclid() // identyfikator kliknięcia w reklamę – do zdarzeń z serwera (polityka pkt 8a)
@@ -84,7 +103,7 @@ export function CookieConsent({ pixelId = "" }: { pixelId?: string }) {
   if (!open) return null
   const small = { flex: 1, minHeight: 40, fontSize: 14 }
   return (
-    <div className="cookie" role="dialog" aria-label="Pliki cookies">
+    <div ref={box} className="cookie" role="dialog" aria-label="Pliki cookies">
       {!custom ? (
         <>
           <div>
