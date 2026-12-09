@@ -53,8 +53,8 @@ Obowiązuje od: 9 grudnia 2026 r.
 
 ## § 7. Termin i sposób wykonania
 1. **Piosenka:** zwykle w ciągu ok. 2 godzin, **nie później niż 24 godziny** od zaksięgowania płatności. Link do Piosenki (odsłuch, pobranie MP3 i tekstu) Sprzedawca wysyła e-mailem i SMS-em.
-2. **Bajka:** w ciągu [… dni roboczych] od zaksięgowania płatności, e-mailem i SMS-em.
-3. **Teledysk:** w ciągu [… dni roboczych] od dostarczenia przez Klienta zdjęć. Link do przesłania zdjęć Klient otrzymuje po zapłacie (na stronie podziękowania oraz e-mailem). Teledysk jest publikowany w serwisie YouTube jako film **niepubliczny** – dostępny wyłącznie dla osób, które znają link.
+2. **Bajka:** w ciągu 3 dni roboczych od zaksięgowania płatności, e-mailem i SMS-em.
+3. **Teledysk:** w ciągu 3 dni roboczych od dostarczenia przez Klienta zdjęć. Link do przesłania zdjęć Klient otrzymuje po zapłacie (na stronie podziękowania oraz e-mailem). Teledysk jest publikowany w serwisie YouTube jako film **niepubliczny** – dostępny wyłącznie dla osób, które znają link.
 4. **Brak zdjęć do Teledysku:** jeżeli Klient nie prześle zdjęć w ciągu 7 dni roboczych od zapłaty, mimo przypomnień wysłanych e-mailem i SMS-em, Teledysk nie zostanie wykonany, a cena Teledysku nie podlega zwrotowi.
 5. **Pendrive:** wysyłany dopiero, gdy wszystkie zamówione Produkty cyfrowe są gotowe; zawiera wszystko, co Klient zamówił. Dostawa na terenie Polski za pośrednictwem Poczty Polskiej lub InPost; zwykle 1–3 dni robocze od nadania. Numer przesyłki Klient otrzymuje e-mailem.
 6. **Zamówienia przed Świętami:** zamówienia świąteczne przyjmujemy do 22.12. Sprzedawca dokłada starań, aby Produkty dotarły przed Świętami, jednak **nie gwarantuje** dostarczenia Pendrive’a ani Teledysku przed 24.12.
