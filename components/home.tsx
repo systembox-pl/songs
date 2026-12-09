@@ -65,7 +65,7 @@ export function Home() {
         <div className="logo" style={{ alignSelf: "flex-start" }}>Bambi Song</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 4 }}>
           <h1 className="h1" style={{ fontSize: 30, lineHeight: 1.12, textWrap: "balance" }}>Podaruj dziecku niezapomniane wspomnienia, do których będzie ciągle powracać</h1>
-          <p style={{ margin: 0, fontFamily: "var(--head)", fontWeight: 700, fontSize: 20, lineHeight: 1.2 }}>Piosenka, w której dziecko usłyszy swoje imię</p>
+          <p style={{ margin: 0, fontFamily: "var(--head)", fontWeight: 700, fontSize: 20, lineHeight: 1.2 }}>Piosenka z imieniem dziecka i Twoją miłością w każdym słowie</p>
         </div>
         <div style={{ position: "relative", width: 250 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
