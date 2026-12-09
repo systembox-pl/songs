@@ -9,6 +9,7 @@ import { EMPTY, MAX_KIDS, MSG_MAX, emailOk, joinPl, kidNames, phoneDigits, phone
  *                          w podglądach (nie-produkcja) zamówienie przechodzi wtedy w trybie testowym bez płatności.
  * LEAD_WEBHOOK_URL       – adres, pod który idzie zapisany lead (np. workflow n8n). LEAD_WEBHOOK_KEY – opcjonalnie nagłówek X-SMS-KEY (workflow „Bambi Song: leady i zamówienia” używa tajnego adresu, klucz niepotrzebny).
  *                          ORDER_WEBHOOK_URL – opcjonalnie osobny adres dla informacji o rozpoczętej płatności.
+ * RESEND_API_KEY – e-maile do klientów (lib/email.ts), nadawca kontakt@bambisong.com (EMAIL_FROM opcjonalnie).
  * META_PIXEL_ID, META_CAPI_TOKEN – piksel Meta (po zgodzie) i Conversions API (z serwera) – lib/meta.ts. META_TEST_EVENT_CODE – tylko do testów.
  */
 

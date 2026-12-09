@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { purchaseValue, sendMeta } from "@/lib/meta"
+import { orderConfirmation, sendEmail } from "@/lib/email"
 import Stripe from "stripe"
 import { postWebhook } from "@/lib/server"
 
@@ -46,6 +47,25 @@ export async function POST(req: Request) {
       shipping: shipping ? { name: shipping.name, ...shipping.address } : null,
       livemode: event.livemode,
     })
+    // E-mail do klienta: potwierdzenie opłaconego zamówienia (Resend; Idempotency-Key chroni przed duplikatem przy ponowieniu webhooka)
+    if (status === "paid") {
+      const m = s.metadata ?? {}
+      const to = s.customer_details?.email ?? s.customer_email ?? ""
+      let site = "https://bambisong.com"
+      try {
+        if (m.url) site = new URL(m.url).origin
+      } catch {
+        /* ignore */
+      }
+      const mail = orderConfirmation({
+        order: m.order ?? "",
+        kidD: m.kidD || undefined,
+        items: (m.items ?? "").split(",").filter(Boolean),
+        total: (s.amount_total ?? 0) / 100,
+        photosUrl: `${site}/zdjecia?s=${encodeURIComponent(s.id)}`,
+      })
+      await sendEmail({ to, ...mail, idempotencyKey: `order-paid/${s.id}` })
+    }
     // Meta: „Zakup” – tylko opłacone; ten sam identyfikator co piksel na stronie podziękowania (purchase_<sesja>)
     if (status === "paid") {
       const m = s.metadata ?? {}
