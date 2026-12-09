@@ -54,6 +54,7 @@ export async function POST(req: Request) {
         name: "Purchase",
         id: `purchase_${s.id}`,
         time: s.created,
+        test: m.test || undefined,
         url: m.url || undefined,
         user: {
           email: s.customer_details?.email ?? s.customer_email ?? undefined,

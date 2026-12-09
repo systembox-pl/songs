@@ -1,5 +1,5 @@
 import { NextResponse, after } from "next/server"
-import { eventId, net, purchaseValue, reqUser, sendMeta } from "@/lib/meta"
+import { eventId, net, purchaseValue, reqUser, sendMeta, testCode } from "@/lib/meta"
 import Stripe from "stripe"
 import { lineItems, total, type Selection } from "@/lib/catalog"
 import { cleanAnswers, isProd, leadPayload, newId, origin, postWebhook, validLead } from "@/lib/server"
@@ -26,7 +26,7 @@ async function secondSongOk(s: Stripe | null, sessionId: unknown, email: string)
 // „Zamawiam i płacę” → sesja Stripe Checkout (PLN; BLIK, P24, karta, Apple/Google Pay – według metod włączonych w panelu Stripe).
 // Bez checkboxa zgody na stronie (decyzja Jerzego 7.12) – informacja o braku odstąpienia jest w regulaminie i FAQ.
 export async function POST(req: Request) {
-  let body: { answers?: unknown; sel?: Partial<Selection>; leadId?: unknown; extra?: unknown; secondOf?: unknown; eventId?: unknown; url?: unknown; fbc?: unknown; fbp?: unknown }
+  let body: { answers?: unknown; sel?: Partial<Selection>; leadId?: unknown; extra?: unknown; secondOf?: unknown; eventId?: unknown; url?: unknown; fbc?: unknown; fbp?: unknown; test?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -57,6 +57,7 @@ export async function POST(req: Request) {
       id: eventId(body.eventId, `checkout_${orderId}`),
       url: pageUrl,
       user: { ...mu, email: a.email, phone: a.phone, firstName: a.buyer, externalId: leadId },
+      test: testCode(body.test),
       custom: { value: net(productsGross), currency: "PLN", content_ids: items.filter((i) => i.key !== "shipping").map((i) => i.key), content_type: "product", num_items: items.filter((i) => i.key !== "shipping").length },
     }),
   )
@@ -103,6 +104,7 @@ export async function POST(req: Request) {
         fbc: (mu.fbc ?? "").slice(0, 300),
         fbp: (mu.fbp ?? "").slice(0, 300),
         url: pageUrl,
+        test: testCode(body.test) ?? "",
       },
       payment_intent_data: { metadata: { order: orderId, lead: leadId } },
       success_url: `${base}/dziekujemy?session_id={CHECKOUT_SESSION_ID}`,
