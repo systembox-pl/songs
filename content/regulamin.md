@@ -1,9 +1,9 @@
 # Regulamin sklepu internetowego Bambi Song
 
-Obowiązuje od: [data publikacji]
+Obowiązuje od: 9 grudnia 2026 r.
 
 ## § 1. Sprzedawca
-1. Sklep internetowy Bambi Song, działający pod adresem www.bambisong.com (dalej: „Sklep”), prowadzi **IHUB GROUP spółka z ograniczoną odpowiedzialnością** z siedzibą w Warszawie, ul. Stefana Batorego 18/108, 02-591 Warszawa, wpisana do rejestru przedsiębiorców Krajowego Rejestru Sądowego pod numerem **KRS 0001135453**, prowadzonego przez [Sąd Rejonowy dla m.st. Warszawy w Warszawie, … Wydział Gospodarczy KRS – sprawdzić w odpisie KRS], **NIP 7011230049**, **REGON 540033180**, kapitał zakładowy **5 000 zł** (dalej: „Sprzedawca”).
+1. Sklep internetowy Bambi Song, działający pod adresem www.bambisong.com (dalej: „Sklep”), prowadzi **IHUB GROUP spółka z ograniczoną odpowiedzialnością** z siedzibą w Warszawie, ul. Stefana Batorego 18/108, 02-591 Warszawa, wpisana do rejestru przedsiębiorców Krajowego Rejestru Sądowego pod numerem **KRS 0001135453**, prowadzonego przez Sąd Rejonowy dla m.st. Warszawy w Warszawie, Wydział Gospodarczy Krajowego Rejestru Sądowego, **NIP 7011230049**, **REGON 540033180**, kapitał zakładowy **5 000 zł** (dalej: „Sprzedawca”).
 2. Kontakt ze Sprzedawcą: e-mail **kontakt@bambisong.com**, adres korespondencyjny jak wyżej.
 
 ## § 2. Definicje
@@ -49,14 +49,14 @@ Obowiązuje od: [data publikacji]
 ## § 6. Płatności
 1. Płatności obsługuje Stripe Payments Europe Ltd. Dostępne metody: BLIK, Przelewy24, karta płatnicza (Visa, Mastercard), Apple Pay, Google Pay.
 2. Płatność następuje z góry, przy składaniu zamówienia.
-3. Dokument sprzedaży (paragon/faktura) – [sposób wystawienia do ustalenia z księgowością: e-mail / na żądanie]. Faktura VAT na firmę – na prośbę wysłaną e-mailem [w terminie …].
+3. Dokument sprzedaży: po zapłacie Klient otrzymuje e-mailem paragon elektroniczny (potwierdzenie zakupu) wystawiany za pośrednictwem operatora płatności Stripe. Fakturę VAT Sprzedawca wystawia na życzenie Klienta – wystarczy napisać na adres kontakt@bambisong.com, podając dane do faktury; fakturę wysyłamy e-mailem.
 
 ## § 7. Termin i sposób wykonania
 1. **Piosenka:** zwykle w ciągu ok. 2 godzin, **nie później niż 24 godziny** od zaksięgowania płatności. Link do Piosenki (odsłuch, pobranie MP3 i tekstu) Sprzedawca wysyła e-mailem i SMS-em.
-2. **Bajka:** w ciągu [… dni roboczych] od zaksięgowania płatności, e-mailem i SMS-em.
-3. **Teledysk:** w ciągu [… dni roboczych] od dostarczenia przez Klienta zdjęć. Link do przesłania zdjęć Klient otrzymuje po zapłacie (na stronie podziękowania oraz e-mailem). Teledysk jest publikowany w serwisie YouTube jako film **niepubliczny** – dostępny wyłącznie dla osób, które znają link.
-4. **Brak zdjęć do Teledysku:** jeżeli Klient nie prześle zdjęć w ciągu [30] dni od zapłaty, mimo przypomnień wysłanych e-mailem i SMS-em, Teledysk nie zostanie wykonany, a cena Teledysku nie podlega zwrotowi.
-5. **Pendrive:** wysyłany dopiero, gdy wszystkie zamówione Produkty cyfrowe są gotowe; zawiera wszystko, co Klient zamówił. Dostawa na terenie Polski za pośrednictwem Poczty Polskiej lub InPost; zwykle [1–3 dni robocze] od nadania. Numer przesyłki Klient otrzymuje e-mailem.
+2. **Bajka:** w ciągu 3 dni roboczych od zaksięgowania płatności, e-mailem i SMS-em.
+3. **Teledysk:** w ciągu 3 dni roboczych od dostarczenia przez Klienta zdjęć. Link do przesłania zdjęć Klient otrzymuje po zapłacie (na stronie podziękowania oraz e-mailem). Teledysk jest publikowany w serwisie YouTube jako film **niepubliczny** – dostępny wyłącznie dla osób, które znają link.
+4. **Brak zdjęć do Teledysku:** jeżeli Klient nie prześle zdjęć w ciągu 7 dni roboczych od zapłaty, mimo przypomnień wysłanych e-mailem i SMS-em, Teledysk nie zostanie wykonany, a cena Teledysku nie podlega zwrotowi.
+5. **Pendrive:** wysyłany dopiero, gdy wszystkie zamówione Produkty cyfrowe są gotowe; zawiera wszystko, co Klient zamówił. Dostawa na terenie Polski za pośrednictwem Poczty Polskiej lub InPost; zwykle 1–3 dni robocze od nadania. Numer przesyłki Klient otrzymuje e-mailem.
 6. **Zamówienia przed Świętami:** zamówienia świąteczne przyjmujemy do 22.12. Sprzedawca dokłada starań, aby Produkty dotarły przed Świętami, jednak **nie gwarantuje** dostarczenia Pendrive’a ani Teledysku przed 24.12.
 7. Klient odpowiada za poprawność adresu e-mail, numeru telefonu i adresu dostawy. Gdy wiadomość nie dotrze, Klient powinien sprawdzić folder spam/oferty i skontaktować się ze Sprzedawcą.
 8. Strona z Piosenką (odsłuch i pobieranie) jest dostępna pod unikalnym linkiem przez co najmniej 12 miesięcy od dostarczenia. Zalecamy pobranie pliku MP3 i zachowanie własnej kopii.
