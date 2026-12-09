@@ -1,6 +1,6 @@
 # Polityka prywatności i plików cookies serwisu Bambi Song
 
-Obowiązuje od: [data publikacji]
+Obowiązuje od: 9 grudnia 2026 r.
 
 ## 1. Administrator danych
 Administratorem danych osobowych jest **IHUB GROUP spółka z ograniczoną odpowiedzialnością** z siedzibą w Warszawie, ul. Stefana Batorego 18/108, 02-591 Warszawa, KRS 0001135453, NIP 7011230049, REGON 540033180, kapitał zakładowy 5 000 zł (dalej: „my”, „Administrator”).
@@ -52,9 +52,10 @@ Niektórzy dostawcy (np. Vercel, Stripe, Resend, Google, Microsoft, Meta, Anthro
 | Dane | Okres |
 |---|---|
 | Dane zamówienia i rozliczeń | 5 lat od końca roku, w którym zapłacono (przepisy podatkowe) |
-| Odpowiedzi z Formularza i gotowe treści (Piosenka, Bajka) | [do 12 miesięcy] od realizacji – aby obsłużyć ponowne pobranie i reklamacje; potem usuwamy |
-| Zdjęcia do Teledysku | usuwane [30 dni] po wysłaniu Teledysku albo po upływie terminu na przesłanie zdjęć |
-| Dane z niedokończonych zamówień | [30 dni] |
+| Odpowiedzi z Formularza | 30 dni od realizacji zamówienia; potem usuwamy |
+| Gotowe treści (Piosenka, Bajka) | przez czas dostępności strony z Piosenką (co najmniej 12 miesięcy – § 7 ust. 8 Regulaminu), aby umożliwić ponowne pobranie i obsłużyć reklamacje |
+| Zdjęcia do Teledysku | usuwane 30 dni po wysłaniu Teledysku albo po upływie terminu na przesłanie zdjęć |
+| Dane z niedokończonych zamówień | 30 dni |
 | Dane przetwarzane na podstawie zgody | do jej wycofania |
 | Dane do obrony przed roszczeniami | do upływu terminów przedawnienia |
 | Cookies | wg pkt 8 |
