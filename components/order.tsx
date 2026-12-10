@@ -7,6 +7,7 @@ import { ITEM_NAMES, PAKIET_FULL, PRICES, lineItems, total, zl, type Selection }
 import { HERO_DEMO, IMG } from "@/lib/content"
 import { forms, imageSentence, loadAnswers, songTitle, taleTitle, val, type Answers } from "@/lib/quiz"
 import { metaIds, newEventId, pixelTrack } from "@/lib/meta-client"
+import { gaEvent, netPLN } from "@/lib/ga-client"
 import { BackIcon, PauseIcon, PayRow, PlayIcon, TopBar, usePlayer } from "./ui"
 
 export const ORDER_KEY = "bs-order"
@@ -83,6 +84,7 @@ export function Order() {
       if (!res.ok || !d.url) throw new Error(d.error)
       // Meta: wartość netto produktów (bez wysyłki) – tak samo liczy serwer
       const products = items.filter((i) => i.key !== "shipping")
+      gaEvent("begin_checkout", { currency: "PLN", value: netPLN(products.reduce((s, i) => s + i.price, 0)), items: products.map((i) => ({ item_id: i.key, item_name: ITEM_NAMES[i.key as keyof typeof ITEM_NAMES] ?? i.key, price: netPLN(i.price), quantity: 1 })) })
       pixelTrack("InitiateCheckout", eventId, { value: Math.round((products.reduce((s, i) => s + i.price, 0) / 1.23) * 100) / 100, currency: "PLN", content_ids: products.map((i) => i.key), content_type: "product", num_items: products.length })
       window.location.href = d.url
     } catch {

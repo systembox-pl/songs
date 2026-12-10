@@ -7,6 +7,7 @@ import { HERO_DEMO, IMG } from "@/lib/content"
 import { PRICES } from "@/lib/catalog"
 import { EMPTY, MAX_KIDS, MSG_MAX, OPTIONS, emailOk, forms, genitive, joinPl, kidNames, loadAnswers, messagePlaceholder, phoneOk, saveAnswers, type Answers } from "@/lib/quiz"
 import { metaIds, newEventId, pixelTrack, trackBoth } from "@/lib/meta-client"
+import { gaEvent } from "@/lib/ga-client"
 import { BackIcon, PauseIcon, PlayIcon, TopBar, usePlayer } from "./ui"
 
 const LAST = 9
@@ -97,6 +98,7 @@ export function Quiz() {
       if (!sessionStorage.getItem("bs-vc")) {
         sessionStorage.setItem("bs-vc", "1")
         trackBoth("ViewContent", { content_name: "quiz" })
+        gaEvent("quiz_start")
       }
     } catch {
       /* ignore */
@@ -183,6 +185,7 @@ export function Quiz() {
       const d = await res.json().catch(() => ({}))
       if (!res.ok || !d.id) throw new Error(d.error || "lead")
       pixelTrack("CompleteRegistration", eventId, { content_name: "quiz" })
+      gaEvent("generate_lead", { lead_source: "quiz" })
       try {
         sessionStorage.setItem("bs-lead", d.id)
         localStorage.setItem("bs-lead", d.id)
