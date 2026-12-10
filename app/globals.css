@@ -75,3 +75,5 @@ textarea.input { padding: 14px 16px; resize: none; }
 
 /* Baner cookies u góry: strona przesuwa się pod niego, nic nie jest zasłonięte (wysokość ustawia components/cookies.tsx) */
 body { padding-top: var(--cookie-h, 0px); }
+
+html { scroll-behavior: smooth; }
