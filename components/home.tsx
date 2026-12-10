@@ -92,7 +92,12 @@ export function Home() {
             Podaruj dziecku<br />piosenkę z&nbsp;jego imieniem&nbsp;
             <svg width="28" height="26" viewBox="0 0 24 22" aria-hidden="true" style={{ display: "inline-block", verticalAlign: "-3px" }}><path fill="#EF4444" d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.4z" /></svg>
           </h1>
-          <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.35 }}>Wyjątkowa piosenka stworzona specjalnie dla niego.</p>
+          <p style={{ margin: "2px 0 0", fontSize: 15.5, lineHeight: 1.45, textWrap: "pretty" }}>
+            Dziecko usłyszy w piosence swoje imię, imię ulubionego pluszaka, swoje małe radości, pasje i marzenia. Wszystko to, co sprawia, że jest wyjątkowe.
+          </p>
+          <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.45, textWrap: "pretty" }}>
+            Wyobraź sobie ten uśmiech, gdy zrozumie, że to piosenka właśnie o nim. Piosenka, która należy tylko do niego.
+          </p>
         </div>
         <div style={{ position: "relative", width: 230, marginTop: 4 }}>
           <div aria-hidden="true" style={{ position: "absolute", left: "50%", top: "52%", width: 190, height: 190, transform: "translate(-50%, -50%)", borderRadius: "50%", background: "radial-gradient(circle, rgba(255,201,60,0.22) 0%, rgba(255,201,60,0.10) 55%, rgba(255,201,60,0) 72%)" }} />
