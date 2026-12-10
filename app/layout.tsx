@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
-        <CookieConsent pixelId={process.env.META_PIXEL_ID ?? ""} gaId={process.env.GA_MEASUREMENT_ID ?? ""} />
+        <CookieConsent pixelId={process.env.META_PIXEL_ID ?? ""} gaId={process.env.GA_MEASUREMENT_ID || "G-Z0TT5DLE4S"} />
       </body>
     </html>
   )
