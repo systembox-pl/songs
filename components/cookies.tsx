@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { captureFbclid, loadPixel } from "@/lib/meta-client"
+import { gaConsent, loadGA } from "@/lib/ga-client"
 
 const KEY = "bs-cookies"
 const CLARITY_ID = "zp9d5z6492"
@@ -44,7 +45,7 @@ const CATS: { k: keyof Prefs | "n"; name: string; desc: string }[] = [
 ]
 
 /** Baner cookies: niezbędne zawsze, analityczne i marketingowe (Clarity, piksel Meta) dopiero po zgodzie – lista narzędzi w polityce prywatności pkt 8. */
-export function CookieConsent({ pixelId = "" }: { pixelId?: string }) {
+export function CookieConsent({ pixelId = "", gaId = "" }: { pixelId?: string; gaId?: string }) {
   const [open, setOpen] = useState(false)
   const [custom, setCustom] = useState(false)
   const [prefs, setPrefs] = useState<Prefs>({ a: false, m: false })
@@ -71,6 +72,7 @@ export function CookieConsent({ pixelId = "" }: { pixelId?: string }) {
   useEffect(() => {
     captureFbclid() // identyfikator kliknięcia w reklamę – do zdarzeń z serwera (polityka pkt 8a)
     const p = readPrefs()
+    loadGA(gaId, p) // GA działa zawsze; bez zgody – pomiar bez cookies (Consent Mode v2)
     if (p) {
       setPrefs(p)
       if (p.a) loadClarity()
@@ -83,7 +85,7 @@ export function CookieConsent({ pixelId = "" }: { pixelId?: string }) {
     }
     document.addEventListener("bs-cookies", reopen)
     return () => document.removeEventListener("bs-cookies", reopen)
-  }, [pixelId])
+  }, [pixelId, gaId])
 
   const save = (next: Prefs) => {
     const prev = readPrefs()
@@ -93,6 +95,7 @@ export function CookieConsent({ pixelId = "" }: { pixelId?: string }) {
       /* ignore */
     }
     setPrefs(next)
+    gaConsent(next)
     setOpen(false)
     setCustom(false)
     if ((prev?.a && !next.a) || (prev?.m && !next.m)) return window.location.reload() // wycofanie zgody – zatrzymanie skryptów

@@ -7,6 +7,7 @@ import { IMG } from "@/lib/content"
 import { EMPTY, forms, loadAnswers, saveAnswers, taleTitle, type Kid } from "@/lib/quiz"
 import { ORDER_KEY, SECOND_KEY } from "./order"
 import { metaIds, pixelTrack } from "@/lib/meta-client"
+import { gaEvent } from "@/lib/ga-client"
 import { Footer } from "./ui"
 
 type Saved = { leadId?: string; kids?: Kid[]; email?: string }
@@ -43,6 +44,7 @@ export function Thanks() {
             const k = `bs-px-${sid}`
             if (!localStorage.getItem(k)) {
               localStorage.setItem(k, "1")
+              gaEvent("purchase", { transaction_id: d.order || sid, currency: "PLN", value: d.value, items: (d.items ?? []).filter((x: string) => x !== "shipping").map((x: string) => ({ item_id: x, quantity: 1 })) })
               pixelTrack("Purchase", `purchase_${sid}`, { value: d.value, currency: "PLN", content_ids: (d.items ?? []).filter((x: string) => x !== "shipping"), content_type: "product" })
             }
           } catch {

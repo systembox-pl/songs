@@ -23,6 +23,7 @@ Prosimy podawać tylko informacje potrzebne do stworzenia piosenki. Nie potrzebu
 | Rozpatrywanie reklamacji, odstąpień, dochodzenie i obrona przed roszczeniami | art. 6 ust. 1 lit. f – prawnie uzasadniony interes |
 | Prowadzenie księgowości i rozliczeń podatkowych | art. 6 ust. 1 lit. c – obowiązek prawny |
 | Statystyki i ulepszanie strony (narzędzia analityczne) | art. 6 ust. 1 lit. a – zgoda wyrażona w banerze cookies |
+| Podstawowe, zbiorcze statystyki odwiedzin i sprzedaży bez plików cookies (Google Analytics w trybie zgody – przed wyrażeniem zgody) | art. 6 ust. 1 lit. f – prawnie uzasadniony interes (pomiar działania Sklepu); można wnieść sprzeciw (pkt 9) |
 | Reklama i remarketing w serwisach Meta (Facebook, Instagram) – piksel Meta w przeglądarce | art. 6 ust. 1 lit. a – zgoda wyrażona w banerze cookies |
 | Pomiar skuteczności reklam i ich optymalizacja – przekazanie Meta informacji o zdarzeniach w Sklepie (np. zakup) z naszego serwera (Conversions API) | art. 6 ust. 1 lit. f – prawnie uzasadniony interes (ocena, które reklamy prowadzą do sprzedaży); można wnieść sprzeciw (pkt 9) |
 
@@ -40,6 +41,7 @@ Dane mogą otrzymać podmioty, które pomagają nam prowadzić serwis, wyłączn
 5. **Resend (Plus Five Five, Inc.) – wysyłka e-maili do Klientów; OVH (skrzynka pocztowa) i SerwerSMS (bramka SMS)** – wysyłka i odbiór wiadomości.
 6. **Hetzner Online GmbH** – serwer Administratora w centrum danych w Niemczech, na którym działa automatyzacja obsługi zamówień i powiadomienia wewnętrzne.
 7. **Microsoft (Clarity)** – analityka strony, tylko po zgodzie.
+   **Google Ireland Ltd. (Google Analytics 4)** – statystyki strony i sprzedaży (pkt 8).
 8. **Meta Platforms Ireland Ltd.** – reklamy w serwisach Facebook i Instagram oraz pomiar ich skuteczności (pkt 8a).
 9. **Przewoźnik** – Poczta Polska S.A. lub InPost sp. z o.o. – doręczenie Pendrive’a.
 10. **Biuro rachunkowe, kancelaria prawna, dostawcy IT** – w zakresie obsługi Administratora.
@@ -62,7 +64,8 @@ Niektórzy dostawcy (np. Vercel, Stripe, Resend, Google, Microsoft, Meta, Anthro
 
 ## 8. Pliki cookies i podobne technologie
 1. **Niezbędne** – zapamiętują odpowiedzi w Formularzu i przebieg zamówienia, zapewniają bezpieczeństwo płatności. Nie wymagają zgody.
-2. **Analityczne – Microsoft Clarity** – pokazują, jak użytkownicy korzystają ze strony (np. mapy kliknięć, nagrania sesji z ukrytymi danymi wpisywanymi w pola). Używamy ich **tylko po zgodzie** wyrażonej w banerze cookies.
+2. **Analityczne – Microsoft Clarity i Google Analytics 4** – pokazują, jak użytkownicy korzystają ze strony (np. odwiedziny, przejścia przez Formularz, zakupy; w Clarity – mapy kliknięć i nagrania sesji z ukrytymi danymi wpisywanymi w pola). Pliki cookies tych narzędzi zapisujemy **tylko po zgodzie** wyrażonej w banerze cookies.
+   Google Analytics działa w trybie zgody (Consent Mode): dopóki nie wyrazisz zgody, przekazuje Google jedynie pomiary bez plików cookies i bez identyfikatora przeglądarki (np. że odwiedzono stronę lub dokonano zakupu, adres strony, przybliżona lokalizacja z adresu IP, typ urządzenia). Google wykorzystuje je do zbiorczych, modelowanych statystyk.
 3. **Marketingowe – piksel Meta** – pozwala mierzyć skuteczność reklam w serwisach Facebook i Instagram oraz kierować reklamy do osób, które odwiedziły stronę. Używamy go **tylko po zgodzie** wyrażonej w banerze cookies.
 4. Zgodę można w każdej chwili zmienić lub wycofać w „Ustawieniach cookies” (link w stopce strony) lub w przeglądarce.
 
