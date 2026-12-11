@@ -1,0 +1,32 @@
+import { NextResponse } from "next/server"
+import { SONG_MAX_BYTES, saveSong, songKeyOk } from "@/lib/songs"
+import { origin } from "@/lib/server"
+
+export const runtime = "nodejs"
+
+const clean = (v: FormDataEntryValue | null, max: number) => (typeof v === "string" ? v.replace(/\s+$/g, "").slice(0, max) : "")
+
+// Obsługa wgrywa gotową piosenkę dla zamówienia → zwraca link do strony piosenki.
+export async function POST(req: Request) {
+  let form: FormData
+  try {
+    form = await req.formData()
+  } catch {
+    return NextResponse.json({ error: "Plik jest za duży albo formularz jest niepełny (maks. 4 MB)." }, { status: 400 })
+  }
+  const order = clean(form.get("o"), 30)
+  if (!songKeyOk(order, clean(form.get("k"), 64))) return NextResponse.json({ error: "Brak dostępu – użyj linku z Telegrama." }, { status: 403 })
+  const forD = clean(form.get("forD"), 80).trim()
+  const fromD = clean(form.get("fromD"), 60).trim()
+  const lyrics = clean(form.get("lyrics"), 6000)
+  const file = form.get("mp3")
+  if (!forD) return NextResponse.json({ error: "Wpisz, dla kogo jest piosenka (np. „Oli”)." }, { status: 400 })
+  if (!(file instanceof File) || !file.size) return NextResponse.json({ error: "Dodaj plik MP3." }, { status: 400 })
+  if (file.size > SONG_MAX_BYTES) return NextResponse.json({ error: "Plik MP3 ma ponad 4 MB – skompresuj go (np. 128 kb/s)." }, { status: 400 })
+  const buf = await file.arrayBuffer()
+  const head = new Uint8Array(buf.slice(0, 3))
+  const isMp3 = (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0)
+  if (!isMp3) return NextResponse.json({ error: "To nie wygląda na plik MP3." }, { status: 400 })
+  const meta = await saveSong({ order, forD, fromD, lyrics, mp3: buf })
+  return NextResponse.json({ url: `${origin(req)}/piosenka/${meta.code}`, code: meta.code })
+}

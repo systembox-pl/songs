@@ -2,7 +2,8 @@ import { NextResponse } from "next/server"
 import { purchaseValue, sendMeta } from "@/lib/meta"
 import { orderConfirmation, sendEmail } from "@/lib/email"
 import Stripe from "stripe"
-import { postWebhook } from "@/lib/server"
+import { origin, postWebhook } from "@/lib/server"
+import { uploadUrl } from "@/lib/songs"
 
 export const runtime = "nodejs"
 
@@ -46,6 +47,11 @@ export async function POST(req: Request) {
       payment_intent: typeof s.payment_intent === "string" ? s.payment_intent : (s.payment_intent?.id ?? ""),
       shipping: shipping ? { name: shipping.name, ...shipping.address } : null,
       livemode: event.livemode,
+      // link dla obsługi: wgranie gotowej piosenki → strona /piosenka/[kod]
+      song_upload_url:
+        status === "paid" && s.metadata?.order
+          ? `${uploadUrl(origin(req), s.metadata.order)}&d=${encodeURIComponent(s.metadata?.kidD ?? "")}&f=${encodeURIComponent(s.metadata?.fromD ?? "")}`
+          : "",
     })
     // E-mail do klienta: potwierdzenie opłaconego zamówienia (Resend; Idempotency-Key chroni przed duplikatem przy ponowieniu webhooka)
     if (status === "paid") {
