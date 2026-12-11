@@ -4,6 +4,7 @@ import { orderConfirmation, sendEmail } from "@/lib/email"
 import Stripe from "stripe"
 import { origin, postWebhook } from "@/lib/server"
 import { uploadUrl } from "@/lib/songs"
+import { del, get, put } from "@vercel/blob"
 
 export const runtime = "nodejs"
 
@@ -34,7 +35,9 @@ export async function POST(req: Request) {
     // Nowsze wersje API: collected_information.shipping_details; starsze (np. 2024-06-20): shipping_details
     const legacy = (s as unknown as { shipping_details?: { name?: string; address?: Stripe.Address } | null }).shipping_details
     const shipping = s.collected_information?.shipping_details ?? legacy ?? null
-    const ok = await postWebhook(process.env.ORDER_WEBHOOK_URL ?? process.env.LEAD_WEBHOOK_URL, {
+    // BLIK/P24: Stripe wysyła „completed” i „async_payment_succeeded” naraz – powiadomienie „opłacone” tylko raz
+    const notify = status !== "paid" || (await firstPaidNotice(s.id))
+    const ok = !notify || await postWebhook(process.env.ORDER_WEBHOOK_URL ?? process.env.LEAD_WEBHOOK_URL, {
       status,
       order: s.metadata?.order ?? "",
       id: s.metadata?.lead ?? "",
@@ -106,7 +109,34 @@ export async function POST(req: Request) {
     }
     // Gdy nie da się przekazać dalej, Stripe ponowi próbę (do 3 dni).
     if (!ok && (process.env.ORDER_WEBHOOK_URL ?? process.env.LEAD_WEBHOOK_URL)) return NextResponse.json({ error: "forward_failed" }, { status: 502 })
-    if (!ok) console.warn(`[stripe] ${status} ${s.metadata?.order}: brak ORDER_WEBHOOK_URL/LEAD_WEBHOOK_URL`)
+    if (!ok) {
+      console.warn(`[stripe] ${status} ${s.metadata?.order}: n8n nie przyjął powiadomienia`)
+      // zdejmij znacznik, żeby drugie zdarzenie Stripe (albo ręczne Resend) mogło jeszcze wysłać powiadomienie
+      if (status === "paid") await del(`powiadomienia/oplacone/${s.id}.json`).catch(() => null)
+    }
   }
   return NextResponse.json({ received: true })
+}
+
+/**
+ * Znacznik „powiadomienie o opłaceniu wysłane” w Vercel Blob (zapis bez nadpisywania = blokada przy dwóch równoczesnych zdarzeniach).
+ * Starszy niż 10 min nie blokuje – ręczne „Resend” w Stripe dalej wysyła powiadomienie (np. ponowny link do wgrania piosenki).
+ */
+async function firstPaidNotice(sessionId: string): Promise<boolean> {
+  const path = `powiadomienia/oplacone/${sessionId}.json`
+  const body = JSON.stringify({ at: Date.now() })
+  try {
+    await put(path, body, { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: false })
+    return true
+  } catch {
+    try {
+      const r = await get(path, { access: "private", useCache: false })
+      const at = r?.stream ? (JSON.parse(await new Response(r.stream).text()).at as number) : 0
+      if (Date.now() - at < 10 * 60 * 1000) return false
+      await put(path, body, { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true })
+      return true
+    } catch {
+      return true // w razie problemu z zapisem lepiej dubel niż brak powiadomienia
+    }
+  }
 }
