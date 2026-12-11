@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { IMG } from "@/lib/content";
-import { PRICES } from "@/lib/catalog";
 import { Footer } from "./ui";
 
 const fmt = (s: number) =>
@@ -378,7 +377,7 @@ export function SongPage({
             className="btn"
             style={{ borderRadius: 999, textDecoration: "none" }}
           >
-            Stwórz piosenkę za {PRICES.song} zł
+            Stwórz piosenkę
           </Link>
         </div>
       </section>
