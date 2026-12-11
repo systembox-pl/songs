@@ -74,6 +74,11 @@ export async function saveSong(o: { order: string; forD: string; fromD: string; 
   return meta
 }
 
+export async function saveMeta(meta: SongMeta) {
+  await putJson(`piosenki/${meta.code}/meta.json`, meta)
+  return meta
+}
+
 export async function readSongFile(code: string): Promise<Buffer | null> {
   if (!CODE_RE.test(code)) return null
   try {

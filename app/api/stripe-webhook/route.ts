@@ -50,7 +50,7 @@ export async function POST(req: Request) {
       // link dla obsługi: wgranie gotowej piosenki → strona /piosenka/[kod]
       song_upload_url:
         status === "paid" && s.metadata?.order
-          ? `${uploadUrl(origin(req), s.metadata.order)}&d=${encodeURIComponent(s.metadata?.kidD ?? "")}&f=${encodeURIComponent(s.metadata?.fromD ?? "")}`
+          ? `${uploadUrl(origin(req), s.metadata.order)}&d=${encodeURIComponent(s.metadata?.kidD ?? "")}&f=${encodeURIComponent(s.metadata?.fromD ?? "")}&s=${encodeURIComponent(s.id)}`
           : "",
     })
     // E-mail do klienta: potwierdzenie opłaconego zamówienia (Resend; Idempotency-Key chroni przed duplikatem przy ponowieniu webhooka)
