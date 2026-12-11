@@ -35,20 +35,33 @@ export async function sendEmail(o: { to: string; subject: string; html: string; 
   }
 }
 
-function layout(title: string, body: string, preheader = "") {
-  return `<!doctype html><html lang="pl"><body style="margin:0;background:#fff9ec;font-family:Arial,Helvetica,sans-serif;color:#1e2140">${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>` : ""}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff9ec"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px">
-<tr><td style="padding:28px 28px 8px;font-size:15px;font-weight:bold;color:#d4553a">Bambi Song</td></tr>
-<tr><td style="padding:0 28px;font-size:24px;line-height:1.25;font-weight:bold">${title}</td></tr>
-<tr><td style="padding:16px 28px 28px;font-size:16px;line-height:1.55">${body}</td></tr>
-</table>
-<p style="max-width:520px;font-size:12px;line-height:1.5;color:#6b6e85;margin:16px auto 0">IHUB GROUP sp. z o.o., ul. Stefana Batorego 18/108, 02-591 Warszawa · Pytania? Odpisz na tego maila albo napisz na ${CONTACT_EMAIL}.</p>
-</td></tr></table></body></html>`
+const SITE = "https://www.bambisong.com"
+const C = { bg: "#fff9ec", ink: "#1e2140", muted: "#4c5070", btn: "#e5492b", cream: "#fff0c9", line: "#efe4cc" }
+const HEAD = "'Baloo 2', 'Trebuchet MS', Arial, sans-serif"
+const BODY = "Nunito, 'Segoe UI', Arial, Helvetica, sans-serif"
+
+/** Wygląd jak strona: kremowe tło, biała karta, Baloo 2 + Nunito, koralowy przycisk-pigułka, ilustracja z hero. */
+function layout(title: string, body: string, preheader = "", o: { hero?: boolean; subtitle?: string } = {}) {
+  return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet"></head>
+<body style="margin:0;background:${C.bg};font-family:${BODY};color:${C.ink}">${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>` : ""}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg}"><tr><td align="center" style="padding:20px 12px 28px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+<tr><td style="padding:0 8px 14px"><a href="${SITE}" style="font-family:${HEAD};font-weight:800;font-size:22px;color:${C.ink};text-decoration:none">Bambi Song</a></td></tr>
+<tr><td style="background:#ffffff;border-radius:22px;padding:28px 24px 26px;text-align:center">
+${o.hero ? `<img src="${SITE}/img/email-hero.png" width="200" alt="" style="display:block;margin:0 auto 10px;width:200px;max-width:70%;height:auto;border:0">` : ""}
+<div style="font-family:${HEAD};font-weight:800;font-size:28px;line-height:1.15;color:${C.ink}">${title}</div>
+${o.subtitle ? `<div style="font-family:${HEAD};font-weight:800;font-size:19px;line-height:1.3;color:${C.btn};margin-top:4px">${o.subtitle}</div>` : ""}
+<div style="font-size:17px;line-height:1.5;margin-top:16px;text-align:left">${body}</div>
+</td></tr>
+<tr><td style="padding:16px 8px 0;font-size:12px;line-height:1.5;color:${C.muted};text-align:center">IHUB GROUP sp. z o.o., ul. Stefana Batorego 18/108, 02-591 Warszawa<br>Pytania? Odpisz na tego maila albo napisz na <a href="mailto:${CONTACT_EMAIL}" style="color:${C.muted}">${CONTACT_EMAIL}</a>.</td></tr>
+</table></td></tr></table></body></html>`
 }
 
 const button = (href: string, label: string) =>
-  `<p style="margin:20px 0"><a href="${href}" style="display:inline-block;background:#d4553a;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:12px">${label}</a></p>`
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0"><tr><td align="center" style="background:${C.btn};border-radius:999px"><a href="${href}" style="display:block;padding:17px 20px;font-family:${HEAD};font-weight:800;font-size:19px;color:#ffffff;text-decoration:none;text-align:center">${label} &rarr;</a></td></tr></table>`
+
+const cream = (html: string) => `<div style="background:${C.cream};border-radius:18px;padding:14px 18px;font-size:15px;line-height:1.45;color:#7a3e12;margin-top:16px">${html}</div>`
 
 /** Potwierdzenie opłaconego zamówienia (z webhooka Stripe). */
 export function orderConfirmation(o: {
@@ -81,7 +94,9 @@ export function orderConfirmation(o: {
 <p style="margin:0 0 6px;font-weight:bold">Co dalej</p>
 <ul style="margin:0;padding-left:20px">${steps}</ul>
 ${hasVideo && o.photosUrl ? button(o.photosUrl, "Dodaj zdjęcia do teledysku") : ""}
-<p style="margin:16px 0 0;color:#6b6e85;font-size:14px">Wiadomość nie dotarła albo coś się nie zgadza? Po prostu odpisz na tego maila.</p>`,
+<p style="margin:16px 0 0;color:${C.muted};font-size:15px">Wiadomość nie dotarła albo coś się nie zgadza? Po prostu odpisz na tego maila.</p>`,
+    "",
+    { hero: true },
   )
 
   const text = [
@@ -113,13 +128,14 @@ export function songReady(o: { buyer?: string; forD: string; fromD?: string; kid
   const fromPart = o.fromD ? ` od ${esc(o.fromD)}` : ""
   const html = layout(
     `Piosenka dla ${esc(o.forD)} jest gotowa`,
-    `<p style="margin:0 0 12px">${hello}</p>
-<p style="margin:0 0 4px">Piosenka dla ${esc(o.forD)}${fromPart} jest gotowa.</p>
+    `<p style="margin:0 0 10px">${hello}</p>
+<p style="margin:0">Piosenka dla ${esc(o.forD)}${fromPart} jest gotowa.</p>
 ${button(o.url, "Posłuchaj piosenki")}
-<p style="margin:0 0 12px">Pod tym samym linkiem pobierzesz plik MP3 i tekst. Link możesz przesłać dalej – zadziała u każdego.</p>
-<p style="margin:0 0 12px;color:#6b6e85;font-size:14px">Jeśli przycisk nie działa, skopiuj link: <a href="${o.url}" style="color:#d4553a">${o.url}</a></p>
-<p style="margin:0">Pytania? Odpisz na tego maila.<br>Zespół Bambi Song</p>`,
+<p style="margin:0">Pod tym samym linkiem pobierzesz plik MP3 i tekst. Link możesz przesłać dalej – zadziała u każdego.</p>
+${cream(`Jeśli przycisk nie działa, skopiuj link:<br><a href="${o.url}" style="color:${C.btn};font-weight:700;word-break:break-all">${o.url}</a>`)}
+<p style="margin:18px 0 0">Pytania? Odpisz na tego maila.<br><b>Zespół Bambi Song</b></p>`,
     preheader,
+    { hero: true, subtitle: o.fromD ? `od ${esc(o.fromD)} ❤` : undefined },
   )
   const text = [
     o.buyer ? `Dzień dobry, ${o.buyer}!` : "Dzień dobry!",
