@@ -4,7 +4,7 @@ import { codeForOrder, getMeta, songKeyOk } from "@/lib/songs"
 export const dynamic = "force-dynamic"
 export const metadata = { title: "Wgraj piosenkę – obsługa Bambi Song", robots: { index: false, follow: false } }
 
-type P = { searchParams: Promise<{ o?: string; k?: string; d?: string; f?: string }> }
+type P = { searchParams: Promise<{ o?: string; k?: string; d?: string; f?: string; s?: string }> }
 
 export default async function Page({ searchParams }: P) {
   const q = await searchParams
@@ -19,5 +19,5 @@ export default async function Page({ searchParams }: P) {
     )
   const code = await codeForOrder(order)
   const meta = code ? await getMeta(code) : null
-  return <SongUpload order={order} k={key} initial={{ forD: meta?.forD ?? q.d ?? "", fromD: meta?.fromD ?? q.f ?? "", lyrics: meta?.lyrics ?? "", code: meta?.code ?? "" }} />
+  return <SongUpload order={order} k={key} sid={q.s ?? ""} initial={{ forD: meta?.forD ?? q.d ?? "", fromD: meta?.fromD ?? q.f ?? "", lyrics: meta?.lyrics ?? "", code: meta?.code ?? "" }} />
 }

@@ -35,8 +35,8 @@ export async function sendEmail(o: { to: string; subject: string; html: string; 
   }
 }
 
-function layout(title: string, body: string) {
-  return `<!doctype html><html lang="pl"><body style="margin:0;background:#fff9ec;font-family:Arial,Helvetica,sans-serif;color:#1e2140">
+function layout(title: string, body: string, preheader = "") {
+  return `<!doctype html><html lang="pl"><body style="margin:0;background:#fff9ec;font-family:Arial,Helvetica,sans-serif;color:#1e2140">${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>` : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff9ec"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px">
 <tr><td style="padding:28px 28px 8px;font-size:15px;font-weight:bold;color:#d4553a">Bambi Song</td></tr>
@@ -101,5 +101,36 @@ ${hasVideo && o.photosUrl ? button(o.photosUrl, "Dodaj zdjęcia do teledysku") :
     `Pytania? Odpisz na tego maila albo napisz na ${CONTACT_EMAIL}.`,
   ].join("\n")
 
+  return { subject, html, text }
+}
+
+/** Piosenka gotowa – tekst wg COPY „E-mail 2” (copy/projekty/bambi-song-teksty.md). */
+export function songReady(o: { buyer?: string; forD: string; fromD?: string; kidM?: string; url: string }) {
+  const subject = `Piosenka dla ${o.forD} jest gotowa`
+  const many = /,| i /.test(o.kidM ?? "")
+  const preheader = o.kidM ? `Posłuchaj jej, zanim ${many ? "usłyszą" : "usłyszy"} ją ${o.kidM}.` : "Posłuchaj jej jako pierwszy."
+  const hello = o.buyer ? `Dzień dobry, ${esc(o.buyer)}!` : "Dzień dobry!"
+  const fromPart = o.fromD ? ` od ${esc(o.fromD)}` : ""
+  const html = layout(
+    `Piosenka dla ${esc(o.forD)} jest gotowa`,
+    `<p style="margin:0 0 12px">${hello}</p>
+<p style="margin:0 0 4px">Piosenka dla ${esc(o.forD)}${fromPart} jest gotowa.</p>
+${button(o.url, "Posłuchaj piosenki")}
+<p style="margin:0 0 12px">Pod tym samym linkiem pobierzesz plik MP3 i tekst. Link możesz przesłać dalej – zadziała u każdego.</p>
+<p style="margin:0 0 12px;color:#6b6e85;font-size:14px">Jeśli przycisk nie działa, skopiuj link: <a href="${o.url}" style="color:#d4553a">${o.url}</a></p>
+<p style="margin:0">Pytania? Odpisz na tego maila.<br>Zespół Bambi Song</p>`,
+    preheader,
+  )
+  const text = [
+    o.buyer ? `Dzień dobry, ${o.buyer}!` : "Dzień dobry!",
+    "",
+    `Piosenka dla ${o.forD}${o.fromD ? ` od ${o.fromD}` : ""} jest gotowa.`,
+    `Posłuchaj: ${o.url}`,
+    "",
+    "Pod tym samym linkiem pobierzesz plik MP3 i tekst. Link możesz przesłać dalej – zadziała u każdego.",
+    "",
+    "Pytania? Odpisz na tego maila.",
+    "Zespół Bambi Song",
+  ].join("\n")
   return { subject, html, text }
 }

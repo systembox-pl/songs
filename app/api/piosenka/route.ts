@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
 import { SONG_MAX_BYTES, saveSong, songKeyOk } from "@/lib/songs"
 import { origin } from "@/lib/server"
+import Stripe from "stripe"
+import { sendEmail, songReady } from "@/lib/email"
 
 export const runtime = "nodejs"
 
@@ -28,5 +30,26 @@ export async function POST(req: Request) {
   const isMp3 = (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0)
   if (!isMp3) return NextResponse.json({ error: "To nie wygląda na plik MP3." }, { status: 400 })
   const meta = await saveSong({ order, forD, fromD, lyrics, mp3: buf })
-  return NextResponse.json({ url: `${origin(req)}/piosenka/${meta.code}`, code: meta.code })
+  const url = `${origin(req)}/piosenka/${meta.code}`
+
+  // E-mail „piosenka gotowa” do klienta (adres z sesji Stripe tego zamówienia)
+  let emailed = ""
+  let emailError = ""
+  if (form.get("notify") === "1") {
+    const sid = clean(form.get("s"), 200)
+    try {
+      if (!process.env.STRIPE_SECRET_KEY || !/^cs_[A-Za-z0-9_]+$/.test(sid)) throw new Error("brak sesji Stripe w linku – otwórz link z nowego powiadomienia na Telegramie")
+      const s = await new Stripe(process.env.STRIPE_SECRET_KEY).checkout.sessions.retrieve(sid)
+      if (s.metadata?.order !== order || s.payment_status !== "paid") throw new Error("sesja Stripe nie pasuje do zamówienia")
+      const to = s.customer_details?.email ?? s.customer_email ?? ""
+      if (!to) throw new Error("brak e-maila klienta w Stripe")
+      const mail = songReady({ buyer: s.metadata?.buyer || undefined, forD, fromD, kidM: s.metadata?.kid || undefined, url })
+      const ok = await sendEmail({ to, ...mail, idempotencyKey: `song-ready/${order}/${meta.updated}` })
+      if (!ok) throw new Error("Resend nie przyjął wiadomości (szczegóły w logach Vercela: [email])")
+      emailed = to
+    } catch (e) {
+      emailError = (e as Error).message
+    }
+  }
+  return NextResponse.json({ url, code: meta.code, emailed, emailError })
 }
