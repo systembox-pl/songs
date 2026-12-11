@@ -1,0 +1,96 @@
+"use client"
+
+import { useState } from "react"
+
+type Init = { forD: string; fromD: string; lyrics: string; code: string }
+
+export function SongUpload({ order, k, initial }: { order: string; k: string; initial: Init }) {
+  const [forD, setForD] = useState(initial.forD)
+  const [fromD, setFromD] = useState(initial.fromD)
+  const [lyrics, setLyrics] = useState(initial.lyrics)
+  const [file, setFile] = useState<File | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState("")
+  const [url, setUrl] = useState(initial.code ? `${typeof window !== "undefined" ? window.location.origin : ""}/piosenka/${initial.code}` : "")
+  const [copied, setCopied] = useState("")
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErr("")
+    if (!file) return setErr("Dodaj plik MP3.")
+    setBusy(true)
+    try {
+      const fd = new FormData()
+      fd.set("o", order)
+      fd.set("k", k)
+      fd.set("forD", forD)
+      fd.set("fromD", fromD)
+      fd.set("lyrics", lyrics)
+      fd.set("mp3", file)
+      const res = await fetch("/api/piosenka", { method: "POST", body: fd })
+      const d = await res.json().catch(() => ({}))
+      if (!res.ok || !d.url) throw new Error(d.error || "Nie udało się zapisać piosenki.")
+      setUrl(d.url)
+    } catch (e2) {
+      setErr((e2 as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").replace(/Ł/g, "L")
+  const sms = url ? plain(`Bambi Song: Piosenka dla ${forD} jest gotowa! Posluchaj i pobierz: ${url} Wesolych Swiat!`) : ""
+  const mail = url
+    ? `Temat: Piosenka dla ${forD} jest gotowa 🎵\n\nDzień dobry!\n\nPiosenka dla ${forD}${fromD ? ` od ${fromD}` : ""} jest gotowa. Posłuchasz jej tutaj:\n${url}\n\nNa stronie możesz też pobrać plik MP3, przeczytać tekst i przesłać link rodzinie. Link działa co najmniej 12 miesięcy – warto zapisać plik u siebie.\n\nGdyby coś było nie tak (np. imię brzmi inaczej), po prostu odpisz na tego maila.\n\nZespół Bambi Song`
+    : ""
+  const copy = async (what: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(what)
+      setTimeout(() => setCopied(""), 2000)
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const label = { fontWeight: 800, fontSize: 15 } as const
+  return (
+    <div className="page" style={{ padding: "20px 20px 40px", display: "flex", flexDirection: "column", gap: 16 }}>
+      <div className="logo">Bambi Song · obsługa</div>
+      <h1 className="h2">Piosenka do zamówienia {order}</h1>
+      <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <label style={label}>
+          Dla kogo (dopełniacz)
+          <input className="input" value={forD} onChange={(e) => setForD(e.target.value)} placeholder="np. Oli, Antka, Zosi i Kuby" required />
+        </label>
+        <label style={label}>
+          Od kogo (dopełniacz)
+          <input className="input" value={fromD} onChange={(e) => setFromD(e.target.value)} placeholder="np. Mamy, Dziadka" />
+        </label>
+        <label style={label}>
+          Tekst piosenki (znaczniki [Refren] itp. zostaną ukryte)
+          <textarea className="input" value={lyrics} onChange={(e) => setLyrics(e.target.value)} rows={12} style={{ minHeight: 220, paddingTop: 12, fontWeight: 400 }} />
+        </label>
+        <label style={label}>
+          Plik MP3 (maks. 4 MB){initial.code ? " – nowy plik podmieni piosenkę pod tym samym linkiem" : ""}
+          <input type="file" accept="audio/mpeg,.mp3" onChange={(e) => setFile(e.target.files?.[0] ?? null)} style={{ display: "block", marginTop: 6 }} />
+        </label>
+        {err && <div style={{ color: "#B3261E", fontWeight: 700 }}>{err}</div>}
+        <button className="btn" disabled={busy}>{busy ? "Zapisuję…" : initial.code ? "Zapisz zmiany" : "Zapisz i utwórz link"}</button>
+      </form>
+      {url && (
+        <div className="card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div className="head">Link do piosenki</div>
+          <a href={url} target="_blank" rel="noreferrer" style={{ wordBreak: "break-all" }}>{url}</a>
+          <button className="btn-outline" onClick={() => copy("link", url)}>{copied === "link" ? "Skopiowano" : "Kopiuj link"}</button>
+          <div className="head" style={{ marginTop: 6 }}>SMS ({sms.length} znaków)</div>
+          <div style={{ fontSize: 14, background: "var(--bg)", padding: 10, borderRadius: 10 }}>{sms}</div>
+          <button className="btn-outline" onClick={() => copy("sms", sms)}>{copied === "sms" ? "Skopiowano" : "Kopiuj SMS"}</button>
+          <div className="head" style={{ marginTop: 6 }}>E-mail</div>
+          <div style={{ fontSize: 14, background: "var(--bg)", padding: 10, borderRadius: 10, whiteSpace: "pre-wrap" }}>{mail}</div>
+          <button className="btn-outline" onClick={() => copy("mail", mail)}>{copied === "mail" ? "Skopiowano" : "Kopiuj e-mail"}</button>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -95,6 +95,7 @@ export async function POST(req: Request) {
         lead: leadId,
         kid: joinPl(kidNames(a)).slice(0, 200),
         kidD: (f.D ?? "").slice(0, 200), // do e-maila: „dla Adama”
+        fromD: (f.fromD ?? "").slice(0, 60), // do strony piosenki: „od Mamy”
         items: items.map((i) => i.key).join(","),
         second: second ? "1" : "0",
         // do zdarzenia „Zakup” w Meta (webhook nie zna przeglądarki klienta)
