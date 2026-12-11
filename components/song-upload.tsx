@@ -23,7 +23,7 @@ export function SongUpload({ order, k, sid, initial }: { order: string; k: strin
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErr("")
-    if (!file) return setErr("Dodaj plik MP3.")
+    if (!file && !initial.code) return setErr("Dodaj plik MP3.")
     setBusy(true)
     try {
       const fd = new FormData()
@@ -32,7 +32,7 @@ export function SongUpload({ order, k, sid, initial }: { order: string; k: strin
       fd.set("forD", forD)
       fd.set("fromD", fromD)
       fd.set("lyrics", lyrics)
-      fd.set("mp3", file)
+      if (file) fd.set("mp3", file)
       fd.set("s", sid)
       fd.set("notify", notify ? "1" : "0")
       fd.set("sms", smsOn ? "1" : "0")
@@ -85,7 +85,7 @@ export function SongUpload({ order, k, sid, initial }: { order: string; k: strin
           <textarea className="input" value={lyrics} onChange={(e) => setLyrics(e.target.value)} rows={12} style={{ minHeight: 220, paddingTop: 12, fontWeight: 400 }} />
         </label>
         <label style={label}>
-          Plik MP3 (maks. 4 MB){initial.code ? " – nowy plik podmieni piosenkę pod tym samym linkiem" : ""}
+          Plik MP3 (maks. 4 MB){initial.code ? " – piosenka jest już wgrana; dodaj plik tylko, jeśli chcesz ją podmienić (link zostaje ten sam)" : ""}
           <input type="file" accept="audio/mpeg,.mp3" onChange={(e) => setFile(e.target.files?.[0] ?? null)} style={{ display: "block", marginTop: 6 }} />
         </label>
         <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 15 }}>
@@ -102,7 +102,7 @@ export function SongUpload({ order, k, sid, initial }: { order: string; k: strin
           </span>
         </label>
         {err && <div style={{ color: "#B3261E", fontWeight: 700 }}>{err}</div>}
-        <button className="btn" disabled={busy}>{busy ? "Zapisuję…" : initial.code ? "Zapisz zmiany" : "Zapisz i utwórz link"}</button>
+        <button className="btn" disabled={busy}>{busy ? "Zapisuję…" : initial.code ? (notify || smsOn ? "Zapisz i wyślij klientowi" : "Zapisz zmiany") : "Zapisz i utwórz link"}</button>
       </form>
       {url && (
         <div className="card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>

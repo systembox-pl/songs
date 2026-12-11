@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { SONG_MAX_BYTES, saveSong, songKeyOk } from "@/lib/songs"
+import { SONG_MAX_BYTES, codeForOrder, getMeta, saveSong, saveMeta, songKeyOk } from "@/lib/songs"
 import { origin, postWebhook } from "@/lib/server"
 import Stripe from "stripe"
 import { sendEmail, songReady } from "@/lib/email"
@@ -23,13 +23,22 @@ export async function POST(req: Request) {
   const lyrics = clean(form.get("lyrics"), 6000)
   const file = form.get("mp3")
   if (!forD) return NextResponse.json({ error: "Wpisz, dla kogo jest piosenka (np. „Oli”)." }, { status: 400 })
-  if (!(file instanceof File) || !file.size) return NextResponse.json({ error: "Dodaj plik MP3." }, { status: 400 })
-  if (file.size > SONG_MAX_BYTES) return NextResponse.json({ error: "Plik MP3 ma ponad 4 MB – skompresuj go (np. 128 kb/s)." }, { status: 400 })
-  const buf = await file.arrayBuffer()
-  const head = new Uint8Array(buf.slice(0, 3))
-  const isMp3 = (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0)
-  if (!isMp3) return NextResponse.json({ error: "To nie wygląda na plik MP3." }, { status: 400 })
-  const meta = await saveSong({ order, forD, fromD, lyrics, mp3: buf })
+  const hasFile = file instanceof File && file.size > 0
+  let meta
+  if (hasFile) {
+    if (file.size > SONG_MAX_BYTES) return NextResponse.json({ error: "Plik MP3 ma ponad 4 MB – skompresuj go (np. 128 kb/s)." }, { status: 400 })
+    const buf = await file.arrayBuffer()
+    const head = new Uint8Array(buf.slice(0, 3))
+    const isMp3 = (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0)
+    if (!isMp3) return NextResponse.json({ error: "To nie wygląda na plik MP3." }, { status: 400 })
+    meta = await saveSong({ order, forD, fromD, lyrics, mp3: buf })
+  } else {
+    // bez nowego pliku: piosenka już wgrana → zapis zmian w opisie/tekście i (opcjonalnie) wysyłka powiadomień
+    const code = await codeForOrder(order)
+    const prev = code ? await getMeta(code) : null
+    if (!prev) return NextResponse.json({ error: "Dodaj plik MP3." }, { status: 400 })
+    meta = await saveMeta({ ...prev, forD, fromD, lyrics, updated: new Date().toISOString() })
+  }
   const url = `${origin(req)}/piosenka/${meta.code}`
 
   // Klient z sesji Stripe tego zamówienia (id sesji w linku z Telegrama)
