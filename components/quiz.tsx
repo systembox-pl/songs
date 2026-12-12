@@ -8,23 +8,26 @@ import { PRICES } from "@/lib/catalog"
 import { EMPTY, MAX_KIDS, MSG_MAX, OPTIONS, emailOk, forms, genitive, joinPl, kidNames, loadAnswers, messagePlaceholder, phoneOk, saveAnswers, type Answers } from "@/lib/quiz"
 import { metaIds, newEventId, pixelTrack, trackBoth } from "@/lib/meta-client"
 import { gaEvent } from "@/lib/ga-client"
+import { optionLabel, type OptField } from "@/lib/i18n"
 import { BackIcon, PauseIcon, PlayIcon, TopBar, usePlayer } from "./ui"
 
 const LAST = 9
 
+// ikony „Co lubi” – wg kodu odpowiedzi
 const ICONS: Record<string, string> = {
-  Zwierzęta: "M8.5 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM15.5 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 14a1.8 1.8 0 1 0 0-3.6A1.8 1.8 0 0 0 5 14zM19 14a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM12 12c-3 0-5 3.5-5 5.5S9 20 12 20s5-.5 5-2.5S15 12 12 12z",
-  Dinozaury: "M4 19v-4c0-3 2-5 5-5h3l2-4h3a3 3 0 0 1 0 6h-2v7M8 19v-4M12 19v-4M4 15c-1 0-2-1-2-2",
-  Kosmos: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM3 15c-1.5 2 0 3 3 2.4l12-5.8c3-1.6 4-3.4 2.6-4.1-1-.5-2.6-.2-4.6.5",
-  Taniec: "M12 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 10l6-2 6 2M12 8v6l-4 7M12 14l4 7",
-  Rysowanie: "M4 20l4-1 11-11-3-3L5 16zM14 7l3 3",
-  Klocki: "M4 13h7v7H4zM13 13h7v7h-7zM8.5 4h7v7h-7z",
-  Morze: "M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2",
-  Samochody: "M3 16v-4l2-5h14l2 5v4H3zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+  animals: "M8.5 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM15.5 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 14a1.8 1.8 0 1 0 0-3.6A1.8 1.8 0 0 0 5 14zM19 14a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM12 12c-3 0-5 3.5-5 5.5S9 20 12 20s5-.5 5-2.5S15 12 12 12z",
+  dinosaurs: "M4 19v-4c0-3 2-5 5-5h3l2-4h3a3 3 0 0 1 0 6h-2v7M8 19v-4M12 19v-4M4 15c-1 0-2-1-2-2",
+  space: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM3 15c-1.5 2 0 3 3 2.4l12-5.8c3-1.6 4-3.4 2.6-4.1-1-.5-2.6-.2-4.6.5",
+  dance: "M12 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 10l6-2 6 2M12 8v6l-4 7M12 14l4 7",
+  drawing: "M4 20l4-1 11-11-3-3L5 16zM14 7l3 3",
+  blocks: "M4 13h7v7H4zM13 13h7v7h-7zM8.5 4h7v7h-7z",
+  sea: "M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2",
+  cars: "M3 16v-4l2-5h14l2 5v4H3zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
 }
 
-type TilesProps = { items: string[]; value: string | string[]; onPick: (v: string) => void; cols: number; h: number; center?: boolean; icons?: boolean; label?: string }
-function Tiles({ items, value, onPick, cols, h, center, icons, label }: TilesProps) {
+type TilesProps = { items: string[]; value: string | string[]; onPick: (v: string) => void; cols: number; h: number; center?: boolean; icons?: boolean; label?: string; field?: OptField }
+/** Kafelki odpowiedzi: zapisujemy kod (v), pokazujemy etykietę w języku rynku (field → messages/<lang>.ts). */
+function Tiles({ items, value, onPick, cols, h, center, icons, label, field }: TilesProps) {
   const on = (v: string) => (Array.isArray(value) ? value.includes(v) : value === v)
   return (
     <div role="group" aria-label={label} style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 10 }}>
@@ -35,7 +38,7 @@ function Tiles({ items, value, onPick, cols, h, center, icons, label }: TilesPro
               <path d={ICONS[v]} />
             </svg>
           )}
-          <span style={{ flex: center ? undefined : 1 }}>{v}</span>
+          <span style={{ flex: center ? undefined : 1 }}>{field ? optionLabel(field, v) : v}</span>
           {on(v) && !center && (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }} aria-hidden="true">
               <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -120,7 +123,7 @@ export function Quiz() {
   const pickOne = (k: "from" | "occ" | "mood" | "style", v: string, otherKey: "fromOther" | "occOther" | "moodOther" | "styleOther", group: string) => {
     setA((p) => {
       const n = { ...p, [k]: v, [otherKey]: "" }
-      if (k === "mood" && v === "Spokojny, kołysankowy" && !p.style && !p.styleOther) n.style = "Kołysanka" // COPY krok 6
+      if (k === "mood" && v === "calm" && !p.style && !p.styleOther) n.style = "lullaby" // COPY krok 6
       return n
     })
     setOther((o) => ({ ...o, [group]: false }))
@@ -313,7 +316,7 @@ export function Quiz() {
           a.kids.map((k, i) => (
             <div key={i} style={{ display: "flex", flexDirection: "column", gap: 10, ...(many ? { padding: 14, borderRadius: 18, background: "#fff" } : {}) }}>
               {many && <div style={{ fontWeight: 800, fontSize: 18, textAlign: "center" }}>{k.name}</div>}
-              <Tiles items={OPTIONS.sex} value={k.sex} onPick={(v) => setKid(i, "sex", v)} cols={2} h={many ? 50 : 60} center label="Płeć" />
+              <Tiles field="sex" items={OPTIONS.sex} value={k.sex} onPick={(v) => setKid(i, "sex", v)} cols={2} h={many ? 50 : 60} center label="Płeć" />
               <div style={{ fontWeight: 800, fontSize: 17, textAlign: "center" }}>{many ? "Wiek" : `Ile ${k.name || "dziecko"} ma lat?`}</div>
               <Tiles items={OPTIONS.age} value={k.age} onPick={(v) => setKid(i, "age", v)} cols={5} h={many ? 46 : 54} center label="Wiek" />
             </div>
@@ -321,7 +324,7 @@ export function Quiz() {
 
         {step === 3 && (
           <>
-            <Tiles items={OPTIONS.from} value={a.fromOther ? "" : a.from} onPick={(v) => pickOne("from", v, "fromOther", "from")} cols={3} h={54} center label="Od kogo" />
+            <Tiles field="from" items={OPTIONS.from} value={a.fromOther ? "" : a.from} onPick={(v) => pickOne("from", v, "fromOther", "from")} cols={3} h={54} center label="Od kogo" />
             <Other open={!!other.from} onToggle={() => toggleOther("from", "fromOther")} value={a.fromOther} onChange={(v) => set("fromOther", v)} ph="np. Prababcia Jadzia" h={54} center />
             <label className="field">
               {many ? "Jak dzieci Cię nazywają?" : `Jak ${M} Cię nazywa?`}
@@ -332,30 +335,30 @@ export function Quiz() {
 
         {step === 4 && (
           <>
-            <Tiles items={OPTIONS.occ} value={a.occOther ? "" : a.occ} onPick={(v) => pickOne("occ", v, "occOther", "occ")} cols={2} h={60} label="Okazja" />
+            <Tiles field="occ" items={OPTIONS.occ} value={a.occOther ? "" : a.occ} onPick={(v) => pickOne("occ", v, "occOther", "occ")} cols={2} h={60} label="Okazja" />
             <Other open={!!other.occ} onToggle={() => toggleOther("occ", "occOther")} value={a.occOther} onChange={(v) => set("occOther", v)} ph="np. pierwszy dzień w przedszkolu" h={60} />
           </>
         )}
 
         {step === 5 && (
           <>
-            <Tiles items={OPTIONS.mood} value={a.moodOther ? "" : a.mood} onPick={(v) => pickOne("mood", v, "moodOther", "mood")} cols={1} h={58} label="Nastrój" />
+            <Tiles field="mood" items={OPTIONS.mood} value={a.moodOther ? "" : a.mood} onPick={(v) => pickOne("mood", v, "moodOther", "mood")} cols={1} h={58} label="Nastrój" />
             <Other open={!!other.mood} onToggle={() => toggleOther("mood", "moodOther")} value={a.moodOther} onChange={(v) => set("moodOther", v)} ph="np. trochę jak marsz" h={58} />
           </>
         )}
 
         {step === 6 && (
           <>
-            <Tiles items={OPTIONS.style} value={a.styleOther ? "" : a.style} onPick={(v) => pickOne("style", v, "styleOther", "style")} cols={1} h={56} label="Styl" />
+            <Tiles field="style" items={OPTIONS.style} value={a.styleOther ? "" : a.style} onPick={(v) => pickOne("style", v, "styleOther", "style")} cols={1} h={56} label="Styl" />
             <Other open={!!other.style} onToggle={() => toggleOther("style", "styleOther")} value={a.styleOther} onChange={(v) => set("styleOther", v)} ph="np. jak szanta" h={56} />
             <div style={{ fontWeight: 800, fontSize: 17, textAlign: "center" }}>Kto śpiewa?</div>
-            <Tiles items={OPTIONS.voice} value={a.voice} onPick={(v) => set("voice", v)} cols={2} h={54} center label="Głos" />
+            <Tiles field="voice" items={OPTIONS.voice} value={a.voice} onPick={(v) => set("voice", v)} cols={2} h={54} center label="Głos" />
           </>
         )}
 
         {step === 7 && (
           <>
-            <Tiles items={OPTIONS.likes} value={a.likes} onPick={toggleLike} cols={2} h={60} icons label="Co lubi" />
+            <Tiles field="likes" items={OPTIONS.likes} value={a.likes} onPick={toggleLike} cols={2} h={60} icons label="Co lubi" />
             <Other open={!!other.likes} onToggle={() => toggleOther("likes", "likesOther")} value={a.likesOther} onChange={(v) => set("likesOther", v)} ph={many ? "np. Zosia koty, Antek dinozaury" : "np. bańki mydlane, koparki"} h={60} />
             {many && <p style={{ margin: 0, fontSize: 15 }} className="muted">Możesz dopisać, kto co lubi – np. „Zosia koty, Antek dinozaury”.</p>}
             <p style={{ margin: 0, fontSize: 15 }} className="muted">Bez postaci z bajek i filmów – opisz po swojemu, np. „misie”, „księżniczki”, „wyścigówki”.</p>

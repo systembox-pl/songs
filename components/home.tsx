@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { XMAS_TEXT } from "@/lib/content"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { DEMOS, FAQ, GETS, HERO_DEMO, IMG, STEPS, type Demo } from "@/lib/content"
@@ -213,7 +214,7 @@ export function Home() {
       </section>
 
       <section style={{ padding: "16px 24px 36px", display: "flex", flexDirection: "column", gap: 14, textAlign: "center" }}>
-        {xmas && <div className="label-up" style={{ color: "var(--link)", fontSize: 14 }}>Zdążysz przed Świętami – zamów do 22.12</div>}
+        {xmas && <div className="label-up" style={{ color: "var(--link)", fontSize: 14 }}>{XMAS_TEXT}</div>}
         <h2 className="h2" style={{ fontSize: 28, lineHeight: 1.12 }}>Prezent, przy którym dziecko woła: „Jeszcze raz!”</h2>
         <Link href="/stworz" className="btn">Stwórz piosenkę dla dziecka</Link>
         <p className="note">{PRICE_LINE}</p>

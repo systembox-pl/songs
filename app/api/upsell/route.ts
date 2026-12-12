@@ -7,6 +7,7 @@ import { getLedger, orderKey, orderKeyOk, owned } from "@/lib/orders"
 import { eventId, net, reqUser, sendMeta, testCode } from "@/lib/meta"
 import { origin } from "@/lib/server"
 import { get, put } from "@vercel/blob"
+import { currentMarket, getMarket } from "@/lib/markets"
 
 export const runtime = "nodejs"
 
@@ -99,14 +100,16 @@ export async function POST(req: Request) {
   try {
     const session = await stripe.checkout.sessions.create({
         mode: "payment",
-        locale: "pl",
+        locale: getMarket(l.market).stripeLocale,
         customer_email: l.email || undefined,
-        line_items: [{ quantity: 1, price_data: { currency: "pln", unit_amount: Math.round(offer.price * 100), product_data: { name: NAMES[offerId], ...(desc ? { description: desc.slice(0, 500) } : {}) } } }],
+        line_items: [{ quantity: 1, price_data: { currency: currentMarket().currency.toLowerCase(), unit_amount: Math.round(offer.price * 100), product_data: { name: NAMES[offerId], ...(desc ? { description: desc.slice(0, 500) } : {}) } } }],
         metadata: {
           order: txOrder,
           parent: order,
           lead: l.lead,
           upsell: "1",
+          lang: l.lang ?? "pl",
+          market: l.market ?? "pl-PL",
           purchase_type: offer.purchaseType,
           offer: offerId,
           items: offer.adds.join(","),
@@ -140,7 +143,7 @@ export async function POST(req: Request) {
         url: pageUrl,
         user: { ...mu, email: l.email, phone: fm.phone || undefined, firstName: fm.buyer || undefined, externalId: l.lead },
         test: testCode(b.test),
-        custom: { value: net(offer!.price), currency: "PLN", content_ids: [offerId], content_type: "product", content_category: "upsell", num_items: 1 },
+        custom: { value: net(offer!.price), currency: currentMarket().currency, content_ids: [offerId], content_type: "product", content_category: "upsell", num_items: 1 },
       }),
     )
     return NextResponse.json({ url: session.url, clientSecret: embedded ? session.client_secret : null, price: offer.price })

@@ -3,6 +3,9 @@ import { SONG_MAX_BYTES, codeForOrder, getMeta, listExtras, saveSong, saveMeta, 
 import { origin, postWebhook } from "@/lib/server"
 import Stripe from "stripe"
 import { sendEmail, songReady } from "@/lib/email"
+import { getLedger } from "@/lib/orders"
+import { fill, messages } from "@/lib/i18n"
+import { getMarket } from "@/lib/markets"
 
 export const runtime = "nodejs"
 
@@ -39,6 +42,8 @@ export async function POST(req: Request) {
     if (!prev) return NextResponse.json({ error: "Dodaj plik MP3." }, { status: 400 })
     meta = await saveMeta({ ...prev, forD, fromD, lyrics, updated: new Date().toISOString() })
   }
+  // język i rynek zamówienia (mail, SMS) – z rejestru; zamówienia sprzed 12.12: PL
+  const ledger = await getLedger(order).catch(() => null)
   const url = `${origin(req)}/piosenka/${meta.code}`
 
   // Klient z sesji Stripe tego zamówienia (id sesji w linku z Telegrama)
@@ -67,7 +72,7 @@ export async function POST(req: Request) {
       const to = session.customer_details?.email ?? session.customer_email ?? ""
       if (!to) throw new Error("brak e-maila klienta w Stripe")
       const extras = (await listExtras(meta.code)).length > 0
-      const mail = songReady({ buyer: session.metadata?.buyer || undefined, forD, fromD, kidM: session.metadata?.kid || undefined, url, extras })
+      const mail = songReady({ buyer: session.metadata?.buyer || undefined, forD, fromD, kidM: session.metadata?.kid || undefined, url, extras }, ledger?.lang ?? "pl")
       const ok = await sendEmail({ to, ...mail, idempotencyKey: `song-ready/${order}/${meta.updated}` })
       if (!ok) throw new Error("Resend nie przyjął wiadomości (szczegóły w logach Vercela: [email])")
       emailed = to
@@ -79,7 +84,9 @@ export async function POST(req: Request) {
   // SMS z linkiem – przez n8n (workflow Bambi → workflow „SMS: wysyłka z webhooka”, nadawca BAMBISONG); wynik przychodzi na Telegram
   let smsQueued = ""
   let smsError = ""
-  const smsText = plainSms(`Piosenka dla ${forD} jest gotowa! Posluchaj i pobierz: ${url}`)
+  const mk = getMarket(ledger?.market)
+  const smsRaw = fill(messages(ledger?.lang ?? mk.lang).sms.songReady, { forD, url })
+  const smsText = mk.sms.ascii ? plainSms(smsRaw) : smsRaw
   if (wantSms) {
     try {
       if (!session) throw new Error(sessionError)

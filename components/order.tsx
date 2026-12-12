@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { DEFAULT_PACKAGE, PRICES, getPackage, isPackageId, packageValue, zl, type PackageId } from "@/lib/catalog"
 import { HERO_DEMO, IMG } from "@/lib/content"
-import { forms, loadAnswers, val, type Answers } from "@/lib/quiz"
+import { forms, loadAnswers, type Answers } from "@/lib/quiz"
+import { optionText } from "@/lib/i18n"
 import { metaIds, newEventId, pixelTrack } from "@/lib/meta-client"
 import { gaEvent, netPLN } from "@/lib/ga-client"
 import { EMBEDDED_PAY, goToPayment } from "@/lib/pay-client"
 import { BackIcon, PauseIcon, PayRow, PlayIcon, TopBar, usePlayer } from "./ui"
 import { PackagePicker } from "./packages"
 import { productInfos } from "./product-info"
+import { currentMarket, dateTimeIn } from "@/lib/markets"
 
 export const ORDER_KEY = "bs-order"
 export const SECOND_KEY = "bs-second" // sesja Stripe opłaconego zamówienia → druga piosenka 37 zł
@@ -28,7 +30,7 @@ const occLabel = (s: string) => {
 /** Termin „do jutra, do godz. 05:41” (teraz + 24 h, Europe/Warsaw). Ostateczny termin liczy serwer od chwili opłacenia. */
 function deadline(now = new Date()) {
   const d = new Date(now.getTime() + 24 * 3600 * 1000)
-  return new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit" }).format(d)
+  return dateTimeIn(d, currentMarket(), { hour: "2-digit", minute: "2-digit" })
 }
 
 export function Order() {
@@ -75,7 +77,7 @@ export function Order() {
     if (isPackageId(saved)) setPkg(saved)
     setTime(deadline())
     const p = getPackage(start)
-    gaEvent("view_cart", { currency: "PLN", value: netPLN(p.price), items: [{ item_id: p.id, item_name: p.name, price: netPLN(p.price), quantity: 1 }] })
+    gaEvent("view_cart", { currency: currentMarket().currency, value: netPLN(p.price), items: [{ item_id: p.id, item_name: p.name, price: netPLN(p.price), quantity: 1 }] })
   }, [router])
 
   // godzina terminu odświeżana co minutę
@@ -90,7 +92,7 @@ export function Order() {
     if (!el || typeof IntersectionObserver === "undefined") return
     const io = new IntersectionObserver((es) => {
       if (es.some((e) => e.isIntersecting)) {
-        gaEvent("package_selector_view", { currency: "PLN" })
+        gaEvent("package_selector_view", { currency: currentMarket().currency })
         io.disconnect()
       }
     }, { threshold: 0.3 })
@@ -107,7 +109,7 @@ export function Order() {
   const fullValue = packageValue(getPackage(pkg))
 
   const forLine = [f.D ? `Dla ${f.D}` : f.M, f.fromD ? `od ${f.fromD}` : f.fromM ? `od: ${f.fromM}` : ""].filter(Boolean).join(" ")
-  const occStyle = [occLabel(val(a.occ, a.occOther)), val(a.style, a.styleOther)].filter(Boolean).join(" · ")
+  const occStyle = [occLabel(optionText("occ", a.occ, a.occOther)), optionText("style", a.style, a.styleOther)].filter(Boolean).join(" · ")
   const hero = f.N ? `${f.M}` : "Twoje dziecko"
 
   const infos = productInfos(f.N ? f.M : undefined, f.many)
@@ -115,7 +117,7 @@ export function Order() {
   const choose = (id: PackageId) => {
     if (id === pkg) return
     const p = getPackage(id)
-    gaEvent("package_selected", { package_id: id, package_name: p.name, value: netPLN(id === "basic" ? basicPrice : p.price), currency: "PLN", previous_package_id: pkg })
+    gaEvent("package_selected", { package_id: id, package_name: p.name, value: netPLN(id === "basic" ? basicPrice : p.price), currency: currentMarket().currency, previous_package_id: pkg })
     setPkg(id)
     try {
       sessionStorage.setItem(PKG_KEY, id)
@@ -140,8 +142,8 @@ export function Order() {
       const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: a, package: pkg, embedded: EMBEDDED_PAY, leadId, secondOf: isSecond ? second : undefined, eventId, url: window.location.href, ...metaIds() }) })
       const d = await res.json().catch(() => ({}))
       if (!res.ok || (!d.url && !d.clientSecret)) throw new Error(d.error)
-      gaEvent("begin_checkout", { currency: "PLN", value: netPLN(price), items: [{ item_id: pkg, item_name: p.name, price: netPLN(price), quantity: 1 }] })
-      pixelTrack("InitiateCheckout", eventId, { value: netPLN(price), currency: "PLN", content_ids: [pkg], content_type: "product", num_items: 1 })
+      gaEvent("begin_checkout", { currency: currentMarket().currency, value: netPLN(price), items: [{ item_id: pkg, item_name: p.name, price: netPLN(price), quantity: 1 }] })
+      pixelTrack("InitiateCheckout", eventId, { value: netPLN(price), currency: currentMarket().currency, content_ids: [pkg], content_type: "product", num_items: 1 })
       const paid = goToPayment(
         { clientSecret: d.clientSecret, title: p.name, sub: forLine, price, compareAt: pkg !== "basic" && fullValue > price ? fullValue : undefined, back: "/zamowienie", backLabel: "Zmień pakiet" },
         (u) => router.push(u),

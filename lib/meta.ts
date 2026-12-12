@@ -1,6 +1,7 @@
 import "server-only"
 import { createHash } from "node:crypto"
 import { PRICES } from "./catalog"
+import { currentMarket, netOf } from "./markets"
 
 /*
  * Meta Conversions API – zdarzenia wysyłane z serwera (także bez zgody cookies – decyzja Jerzego 9.12, polityka pkt 8a).
@@ -12,8 +13,8 @@ import { PRICES } from "./catalog"
  * Wartości zawsze netto: brutto / 1,23 (VAT 23%), PLN.
  */
 
-export const VAT = 0.23
-export const net = (gross: number) => Math.max(0, Math.round((gross / (1 + VAT)) * 100) / 100)
+export const VAT = currentMarket().vat
+export const net = (gross: number) => netOf(gross)
 
 const sha = (v: string) => createHash("sha256").update(v).digest("hex")
 const norm = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "")

@@ -1,4 +1,5 @@
 "use client"
+import { netOf } from "./markets"
 
 /*
  * Google Analytics 4 z trybem zgody (Consent Mode v2, wariant zaawansowany) – decyzja Jerzego 10.12:
@@ -48,4 +49,5 @@ export function gaEvent(name: string, params?: Record<string, unknown>) {
   if (g) g("event", name, params ?? {})
 }
 
-export const netPLN = (gross: number) => Math.round((gross / 1.23) * 100) / 100
+/** Netto wg VAT bieżącego rynku (nazwa historyczna – dziś PL). */
+export const netPLN = (gross: number) => netOf(gross)

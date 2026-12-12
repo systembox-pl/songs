@@ -1,11 +1,12 @@
+import { currentMarket } from "./markets"
 // Treści stron (widok D, GRAF 7.12; COPY v1.3).
 
 export const CONTACT_EMAIL = "kontakt@bambisong.com" // skrzynkę trzeba założyć (OVH – MX bambisong.com)
 
 /** Pasek świąteczny: do 22.12, 23:59 (COPY 1.10, 2.1). */
-export const XMAS_TEXT = "Zdążysz przed Świętami – zamów do 22.12"
-export const XMAS_AFTER = "Zwykle gotowa w 2 godziny"
-export const XMAS_END = new Date("2026-12-22T23:59:59+01:00")
+export const XMAS_TEXT = currentMarket().season?.text ?? ""
+export const XMAS_AFTER = currentMarket().season?.after ?? ""
+export const XMAS_END = new Date(currentMarket().season?.until ?? 0)
 
 export const IMG = {
   hero: "/img/hero-sluchawki.webp",
@@ -76,8 +77,8 @@ export const FAQ: [string, string][] = [
   ["Czy mogę zwrócić piosenkę?", "Piosenka powstaje specjalnie dla dziecka, dlatego po jej dostarczeniu nie przysługuje prawo odstąpienia od umowy. Przed zapłatą zobaczysz podsumowanie i możesz każdą odpowiedź zmienić."],
 ]
 
-// Oficjalne logotypy (GRAF 8.12 – źródła w kreacje/piosenki-dzieci-widok-d-graf.md). Plik w public/pay/ → logo; brak pliku → plakietka z nazwą.
-export const PAY_METHODS: { name: string; file?: string }[] = [
+// Logotypy metod płatności – z rynku (lib/markets.ts).
+export const PAY_METHODS = currentMarket().payMethods = [
   { name: "BLIK", file: "blik.png" },
   { name: "Przelewy24", file: "przelewy24.png" },
   { name: "Visa", file: "visa.png" },

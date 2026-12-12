@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "i18n:check": "tsx scripts/i18n-check.ts",
+    "i18n:snapshot": "tsx --conditions=react-server tests/i18n-snapshot.ts"
   },
   "dependencies": {
     "@stripe/stripe-js": "^10.5.0",
@@ -21,6 +23,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

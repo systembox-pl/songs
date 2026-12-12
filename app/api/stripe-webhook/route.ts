@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server"
 import { purchaseValue, sendMeta } from "@/lib/meta"
 import { orderConfirmation, sendEmail, upsellConfirmation } from "@/lib/email"
+import { optionLabel, toCode } from "@/lib/i18n"
 import { getBrief, markEmail, orderKey, orderUrl, recordPayment, warsaw } from "@/lib/orders"
 import Stripe from "stripe"
 import { origin, postWebhook } from "@/lib/server"
 import { songKey, uploadUrl } from "@/lib/songs"
 import { getPackage, isPackageId, needsPhotos } from "@/lib/catalog"
 import { del, get, put } from "@vercel/blob"
+import { currentMarket } from "@/lib/markets"
 
 export const runtime = "nodejs"
 
@@ -56,6 +58,8 @@ export async function POST(req: Request) {
       order: m0.order ?? "",
       main_order: main,
       purchase_type: purchaseType,
+      lang: rec?.ledger.lang ?? m0.lang ?? "pl",
+      market: rec?.ledger.market ?? m0.market ?? "pl-PL",
       offer: m0.offer ?? "",
       duplicate: rec?.tx.duplicate ?? false,
       id: m0.lead ?? "",
@@ -63,7 +67,7 @@ export async function POST(req: Request) {
       package: pkgId,
       package_name: isPackageId(pkgId) ? getPackage(pkgId).name : "",
       items: itemsAll,
-      tale: m0.tale ? JSON.parse(m0.tale) : null,
+      tale: m0.tale ? ((t) => ({ ...t, sex: t.sex ? optionLabel("sex", toCode("sex", t.sex), "pl") : "" }))(JSON.parse(m0.tale)) : null,
       summary: brief ? brief.lines.map(([k, v]) => `${k}: ${v}`).join(" | ") : "",
       total: (s.amount_total ?? 0) / 100,
       currency: s.currency,
@@ -109,7 +113,7 @@ export async function POST(req: Request) {
               contents: rec.ledger.items,
               photosUrl: rec.tx.items.includes("video") ? photosUrl : undefined,
               orderUrl: link,
-            })
+            }, rec.ledger.lang ?? "pl")
           : orderConfirmation({
               order: m.order ?? "",
               kidD: m.kidD || undefined,
@@ -119,7 +123,7 @@ export async function POST(req: Request) {
               total: (s.amount_total ?? 0) / 100,
               photosUrl,
               orderUrl: link,
-            })
+            }, rec?.ledger.lang ?? "pl")
       const sent = await sendEmail({ to, ...mail, idempotencyKey: `order-paid/${s.id}` })
       if (rec?.isNew) await markEmail(main, s.id, sent).catch(() => null)
     }
@@ -148,7 +152,7 @@ export async function POST(req: Request) {
         },
         custom: {
           value: purchaseValue(s),
-          currency: "PLN",
+          currency: currentMarket().currency,
           content_ids: m.upsell === "1" && m.offer ? [m.offer] : m.package ? [m.package] : (m.items ?? "").split(",").filter((k) => k && k !== "shipping"),
           content_type: "product",
           content_category: m.upsell === "1" ? "upsell" : m.second === "1" ? "additional_song" : "initial_order",

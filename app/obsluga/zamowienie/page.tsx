@@ -1,6 +1,7 @@
 import { list } from "@vercel/blob"
 import { ITEM_NAMES, getPackage } from "@/lib/catalog"
 import { getBrief, getLedger, orderUrl, warsaw } from "@/lib/orders"
+import { optionLabel, toCode } from "@/lib/i18n"
 import { adminKey, folder, isPhoto } from "@/lib/photos"
 import { codeForOrder, listExtras, songKeyOk, uploadUrl } from "@/lib/songs"
 
@@ -66,7 +67,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
           {l.tales.map((t) => (
             <tr key={t.id}>
               <td style={cell}>Kolejna bajka {t.id}{t.theme ? <><br /><span className="muted">motyw: {t.theme}</span></> : null}</td>
-              <td style={cell}>{t.name}{t.who === "other" ? ` (inne dziecko${t.sex ? `, ${t.sex}` : ""}${t.age ? `, ${t.age} l.` : ""})` : " (to samo dziecko)"}</td>
+              <td style={cell}>{t.name}{t.who === "other" ? ` (inne dziecko${t.sex ? `, ${optionLabel("sex", toCode("sex", t.sex), "pl")}` : ""}${t.age ? `, ${t.age} l.` : ""})` : " (to samo dziecko)"}</td>
               <td style={cell}>{t.status}</td>
             </tr>
           ))}

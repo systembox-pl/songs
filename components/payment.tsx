@@ -4,7 +4,8 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { loadStripe, type StripeEmbeddedCheckout } from "@stripe/stripe-js"
-import { zl } from "@/lib/catalog"
+import { currentMarket, money } from "@/lib/markets"
+import { messages } from "@/lib/i18n"
 import { gaEvent, netPLN } from "@/lib/ga-client"
 import { loadPayDraft, type PayDraft } from "@/lib/pay-client"
 import { BackIcon } from "./ui"
@@ -33,13 +34,13 @@ export function Payment() {
     let cancelled = false
     ;(async () => {
       try {
-        const stripe = await loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "", { locale: "pl" })
+        const stripe = await loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "", { locale: currentMarket().stripeLocale })
         if (!stripe || cancelled) throw new Error("stripe")
         checkout = await stripe.createEmbeddedCheckoutPage({ clientSecret: draft.clientSecret })
         if (cancelled) return checkout.destroy()
         checkout.mount(box.current as HTMLDivElement)
         setState("ready")
-        gaEvent("add_payment_info", { currency: "PLN", value: netPLN(draft.price) })
+        gaEvent("add_payment_info", { currency: currentMarket().currency, value: netPLN(draft.price) })
       } catch {
         if (!cancelled) setState("error")
       }
@@ -50,6 +51,7 @@ export function Payment() {
     }
   }, [draft])
 
+  const t = messages().payment
   if (!draft) return <div className="page" />
 
   return (
@@ -69,24 +71,24 @@ export function Payment() {
             {draft.sub && <span className="muted" style={{ fontSize: 14 }}>{draft.sub}</span>}
           </div>
           <span style={{ display: "inline-flex", alignItems: "baseline", gap: 6, whiteSpace: "nowrap", flex: "none" }}>
-            {draft.compareAt && draft.compareAt > draft.price && <s style={{ color: OLD_PRICE, fontSize: 14, fontWeight: 700 }}>{zl(draft.compareAt)}&nbsp;zł</s>}
-            <b style={{ color: NEW_PRICE, fontSize: 20, fontWeight: 800 }}>{zl(draft.price)}&nbsp;zł</b>
+            {draft.compareAt && draft.compareAt > draft.price && <s style={{ color: OLD_PRICE, fontSize: 14, fontWeight: 700 }}>{money(draft.compareAt)}</s>}
+            <b style={{ color: NEW_PRICE, fontSize: 20, fontWeight: 800 }}>{money(draft.price)}</b>
           </span>
         </section>
 
-        <h1 className="h2" style={{ fontSize: 20, margin: "4px 4px 0" }}>Płatność</h1>
-        {state === "loading" && <p className="note" role="status">Wczytujemy bezpieczny formularz płatności…</p>}
+        <h1 className="h2" style={{ fontSize: 20, margin: "4px 4px 0" }}>{t.title}</h1>
+        {state === "loading" && <p className="note" role="status">{t.loading}</p>}
         {state === "error" && (
           <div className="card" role="alert" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10, textAlign: "center" }}>
-            <b>Nie udało się wczytać płatności</b>
-            <span className="muted" style={{ fontSize: 15 }}>Sprawdź połączenie z internetem i spróbuj jeszcze raz. Twoje odpowiedzi są zapisane.</span>
-            <Link className="btn" href={draft.back}>Wróć i spróbuj ponownie</Link>
+            <b>{t.errorTitle}</b>
+            <span className="muted" style={{ fontSize: 15 }}>{t.errorText}</span>
+            <Link className="btn" href={draft.back}>{t.retry}</Link>
           </div>
         )}
         {/* formularz Stripe: BLIK, Przelewy24, karta, Apple/Google Pay */}
         <div ref={box} style={{ minHeight: state === "ready" ? undefined : 0, borderRadius: 16, overflow: "hidden" }} />
         <p style={{ margin: 0, textAlign: "center", fontSize: 13 }} className="muted">
-          Jednorazowa płatność, bez abonamentu. Płatność obsługuje Stripe – nie zapisujemy danych karty.
+          {t.footer}
         </p>
       </main>
     </div>
