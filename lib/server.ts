@@ -1,6 +1,7 @@
 import "server-only"
+import { currentMarket } from "./markets"
 import { randomBytes } from "node:crypto"
-import { EMPTY, MAX_KIDS, MSG_MAX, emailOk, joinPl, kidNames, phoneDigits, phoneOk, summaryLines, type Answers } from "./quiz"
+import { EMPTY, MAX_KIDS, MSG_MAX, emailOk, joinPl, kidNames, phoneDigits, phoneOk, summaryLines, type Answers, migrateAnswers } from "./quiz"
 
 /*
  * Zmienne środowiskowe (Vercel → Settings → Environment Variables):
@@ -38,7 +39,8 @@ export function cleanAnswers(raw: unknown): Answers {
     else (a[k] as string) = str(v, k === "message" ? MSG_MAX : k === "ritual" ? 400 : 120)
   }
   if (!a.kids.length) a.kids = [{ name: "", sex: "", age: "" }]
-  return a
+  // stare przeglądarki mogą wysłać polskie etykiety zamiast kodów – ujednolicamy
+  return migrateAnswers(a)
 }
 
 export function validLead(a: Answers): string {
@@ -57,7 +59,9 @@ export function leadPayload(id: string, a: Answers, extra: Record<string, unknow
     kid: joinPl(kidNames(a)),
     buyer: a.buyer,
     email: a.email,
-    phone: `48${phoneDigits(a.phone)}`,
+    phone: `${currentMarket().phone.prefix}${phoneDigits(a.phone)}`,
+    lang: currentMarket().lang,
+    market: currentMarket().id,
     consent_terms: a.terms,
     consent_reminders: a.remind,
     summary: summaryLines(a).map(([k, v]) => `${k}: ${v}`).join(" | "),

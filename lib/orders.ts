@@ -4,6 +4,7 @@ import { get, list, put } from "@vercel/blob"
 import Stripe from "stripe"
 import { getPackage, isPackageId, type ItemKey, type PackageId } from "./catalog"
 import type { OfferId, OwnedState, PurchaseType } from "./offers"
+import { currentMarket, dateTimeIn, isMarketId, type Lang, type MarketId } from "./markets"
 
 /*
  * Rejestr zamówienia (zamiast bazy danych): prywatny Vercel Blob `zamowienia/<nr>.json`.
@@ -32,6 +33,8 @@ export type Tx = {
 export type Ledger = {
   v: 1
   order: string
+  lang?: Lang // język klienta (maile, SMS, strona) – brak = pl (zamówienia sprzed 12.12)
+  market?: MarketId // rynek (waluta, VAT, płatności) – brak = pl-PL
   lead: string
   parent?: string // kolejna piosenka: zamówienie, z którego przyszła oferta
   email: string
@@ -148,6 +151,8 @@ export async function recordPayment(stripe: Stripe, s: Stripe.Checkout.Session):
     l = {
       v: 1,
       order: target,
+      lang: (m.lang as Lang) || "pl",
+      market: isMarketId(m.market) ? m.market : "pl-PL",
       lead: m.lead ?? target,
       ...(m.second === "1" && m.secondOrder && ORDER_RE.test(m.secondOrder) ? { parent: m.secondOrder } : {}),
       email,
@@ -176,7 +181,7 @@ export async function recordPayment(stripe: Stripe, s: Stripe.Checkout.Session):
   const type = (upsell ? m.purchase_type : m.second === "1" ? "additional_song" : "initial_order") as PurchaseType
   const offer = (upsell ? m.offer : m.package || "") as Tx["offer"]
   const dup = upsell && items.length > 0 && items.every((k) => l!.items.includes(k))
-  const tx: Tx = { id: s.id, order: m.order ?? target, type, offer, items, amount, currency: s.currency ?? "pln", status: "paid", createdAt: new Date(s.created * 1000).toISOString(), paidAt: paid.toISOString(), pi, ...(dup ? { duplicate: true } : {}) }
+  const tx: Tx = { id: s.id, order: m.order ?? target, type, offer, items, amount, currency: s.currency ?? currentMarket().currency.toLowerCase(), status: "paid", createdAt: new Date(s.created * 1000).toISOString(), paidAt: paid.toISOString(), pi, ...(dup ? { duplicate: true } : {}) }
 
   if (!upsell) {
     l.items = uniq([...l.items, ...items])
@@ -227,13 +232,13 @@ export async function markEmail(order: string, key: string, ok: boolean) {
   await saveLedger(l)
 }
 
-export const warsaw = (d: Date | string, opts: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) =>
-  new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", ...opts }).format(new Date(d))
+/** Data i godzina w strefie rynku zamówienia (nazwa historyczna – dziś PL). */
+export const warsaw = (d: Date | string, opts?: Intl.DateTimeFormatOptions) => dateTimeIn(d, currentMarket(), opts)
 
 /* ── Personalizacja zamówienia (odpowiedzi z quizu) w chwili przejścia do płatności ──
  * Zapisywana przy każdej próbie płatności (nadpisuje poprzednią) – po opłaceniu to jest wersja, za którą klient zapłacił.
  * Lead na Telegramie może być starszy (klient mógł wrócić i zmienić odpowiedzi). */
-export type Brief = { savedAt: string; lines: [string, string][]; answers: unknown }
+export type Brief = { savedAt: string; lang?: Lang; market?: MarketId; lines: [string, string][]; answers: unknown }
 const briefPath = (order: string) => `zamowienia-dane/${order}.json`
 export const saveBrief = (order: string, b: Brief) =>
   put(briefPath(order), JSON.stringify(b), { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true })

@@ -6,7 +6,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { ITEM_NAMES, getPackage, zl, type ItemKey, type PackageId } from "@/lib/catalog"
 import { CONTACT_EMAIL } from "@/lib/content"
 import type { Offer, OfferId } from "@/lib/offers"
-import { EMPTY, loadAnswers, saveAnswers } from "@/lib/quiz"
+import { EMPTY, OPTIONS, loadAnswers, saveAnswers } from "@/lib/quiz"
+import { optionLabel } from "@/lib/i18n"
 import { metaIds, newEventId, pixelTrack } from "@/lib/meta-client"
 import { gaEvent, netPLN } from "@/lib/ga-client"
 import { EMBEDDED_PAY, goToPayment } from "@/lib/pay-client"
@@ -14,6 +15,7 @@ import { SECOND_KEY } from "./order"
 import { InfoButton, NEW_PRICE, NoOrphan, OLD_PRICE, Popover, type InfoId } from "./packages"
 import { productInfos } from "./product-info"
 import { Footer } from "./ui"
+import { currentMarket, dateTimeIn } from "@/lib/markets"
 
 type View = {
   order: string
@@ -61,14 +63,14 @@ const TX_LABEL: Record<string, string> = {
 }
 
 const dayWord = (iso: string) => {
-  const f = (d: Date) => new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).format(d)
+  const f = (d: Date) => dateTimeIn(d, currentMarket(), { year: "numeric", month: "2-digit", day: "2-digit" })
   const target = f(new Date(iso))
   if (target === f(new Date())) return "dziś"
   if (target === f(new Date(Date.now() + 86400000))) return "jutra"
-  return new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long" }).format(new Date(iso))
+  return dateTimeIn(iso, currentMarket(), { day: "numeric", month: "long" })
 }
-const hhmm = (iso: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit" }).format(new Date(iso))
-const dateTime = (iso: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso))
+const hhmm = (iso: string) => dateTimeIn(iso, currentMarket(), { hour: "2-digit", minute: "2-digit" })
+const dateTime = (iso: string) => dateTimeIn(iso, currentMarket())
 
 const Ico = ({ d, size = 18 }: { d: ReactNode; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}>
@@ -153,11 +155,11 @@ export function Thanks() {
     }
     const purchaseType = just.type
     const contentId = just.upsell ? just.offer : v.basePackage
-    gaEvent("purchase", { transaction_id: just.order, currency: "PLN", value: just.value, purchase_type: purchaseType, order_id: v.order, original_package_id: v.basePackage, current_package_id: v.package, items: [{ item_id: contentId, quantity: 1, price: just.value }] })
-    pixelTrack("Purchase", `purchase_${just.id}`, { value: just.value, currency: "PLN", content_ids: [contentId], content_type: "product", content_category: just.upsell ? "upsell" : purchaseType })
+    gaEvent("purchase", { transaction_id: just.order, currency: currentMarket().currency, value: just.value, purchase_type: purchaseType, order_id: v.order, original_package_id: v.basePackage, current_package_id: v.package, items: [{ item_id: contentId, quantity: 1, price: just.value }] })
+    pixelTrack("Purchase", `purchase_${just.id}`, { value: just.value, currency: currentMarket().currency, content_ids: [contentId], content_type: "product", content_category: just.upsell ? "upsell" : purchaseType })
     if (just.upsell) {
-      gaEvent("upsell_purchase_completed", { order_id: v.order, transaction_id: just.order, offer_id: just.offer, purchase_type: purchaseType, value: just.value, currency: "PLN" })
-      if (purchaseType === "package_upgrade") gaEvent("package_upgrade_completed", { order_id: v.order, original_package_id: v.basePackage, current_package_id: v.package, value: just.value, currency: "PLN" })
+      gaEvent("upsell_purchase_completed", { order_id: v.order, transaction_id: just.order, offer_id: just.offer, purchase_type: purchaseType, value: just.value, currency: currentMarket().currency })
+      if (purchaseType === "package_upgrade") gaEvent("package_upgrade_completed", { order_id: v.order, original_package_id: v.basePackage, current_package_id: v.package, value: just.value, currency: currentMarket().currency })
     }
   }, [v, just])
 
@@ -172,8 +174,8 @@ export function Thanks() {
       const d = await res.json().catch(() => ({}))
       if (!res.ok || (!d.url && !d.clientSecret)) throw new Error(d.error)
       const value = netPLN(d.price ?? price ?? 0)
-      gaEvent("upsell_checkout_started", { order_id: v.order, offer_id: offer, original_package_id: v.basePackage, current_package_id: v.package, value, currency: "PLN" })
-      pixelTrack("InitiateCheckout", eventId, { value, currency: "PLN", content_ids: [offer], content_type: "product", content_category: "upsell", num_items: 1 })
+      gaEvent("upsell_checkout_started", { order_id: v.order, offer_id: offer, original_package_id: v.basePackage, current_package_id: v.package, value, currency: currentMarket().currency })
+      pixelTrack("InitiateCheckout", eventId, { value, currency: currentMarket().currency, content_ids: [offer], content_type: "product", content_category: "upsell", num_items: 1 })
       const title = OFFER_TITLE[offer] ?? "Dodatek do zamówienia"
       const sub = offer === "next_tale" && extra.tale?.name ? `${extra.tale.name} w roli głównej` : [v.kidD ? `Dla ${v.kidD}` : "", `zamówienie ${v.order}`].filter(Boolean).join(" · ")
       const back = `/dziekujemy?o=${encodeURIComponent(v.order)}&k=${st.key}`
@@ -486,7 +488,7 @@ function OfferCard({ id, order, img, alt, title, text, list, listKeys, infos, pr
     if (!el || typeof IntersectionObserver === "undefined") return
     const io = new IntersectionObserver((es) => {
       if (es.some((e) => e.isIntersecting)) {
-        gaEvent("upsell_offer_view", { order_id: order, offer_id: id, value: netPLN(price), currency: "PLN" })
+        gaEvent("upsell_offer_view", { order_id: order, offer_id: id, value: netPLN(price), currency: currentMarket().currency })
         io.disconnect()
       }
     }, { threshold: 0.5 })
@@ -555,7 +557,7 @@ function TaleForm({ kid, price, busy, onSubmit }: { kid: string; price: number; 
           <label className="field">Imię dziecka<input className="input" value={name} onChange={(x) => setName(x.target.value)} maxLength={60} autoComplete="off" /></label>
           <div style={{ display: "flex", gap: 8 }}>
             <label className="field" style={{ flex: 1 }}>Płeć
-              <select className="input" value={sex} onChange={(x) => setSex(x.target.value)}><option value="">–</option><option>Dziewczynka</option><option>Chłopiec</option></select>
+              <select className="input" value={sex} onChange={(x) => setSex(x.target.value)}><option value="">–</option>{OPTIONS.sex.map((c) => <option key={c} value={c}>{optionLabel("sex", c)}</option>)}</select>
             </label>
             <label className="field" style={{ flex: 1 }}>Wiek<input className="input" value={age} onChange={(x) => setAge(x.target.value.replace(/[^0-9]/g, "").slice(0, 2))} inputMode="numeric" /></label>
           </div>

@@ -3,8 +3,10 @@ import { eventId, net, purchaseValue, reqUser, sendMeta, testCode } from "@/lib/
 import Stripe from "stripe"
 import { ITEM_NAMES, getPackage, isPackageId, packageLine, total } from "@/lib/catalog"
 import { cleanAnswers, isProd, leadPayload, newId, origin, postWebhook, validLead } from "@/lib/server"
-import { forms, joinPl, kidNames, summaryLines, taleTitle, val } from "@/lib/quiz"
+import { forms, joinPl, kidNames, summaryLines, taleTitle } from "@/lib/quiz"
+import { optionText } from "@/lib/i18n"
 import { saveBrief } from "@/lib/orders"
+import { currentMarket } from "@/lib/markets"
 
 export const runtime = "nodejs"
 
@@ -68,12 +70,12 @@ export async function POST(req: Request) {
       url: pageUrl,
       user: { ...mu, email: a.email, phone: a.phone, firstName: a.buyer, externalId: leadId },
       test: testCode(body.test),
-      custom: { value: net(productsGross), currency: "PLN", content_ids: contentIds, content_type: "product", num_items: contentIds.length },
+      custom: { value: net(productsGross), currency: currentMarket().currency, content_ids: contentIds, content_type: "product", num_items: contentIds.length },
     }),
   )
 
   // personalizacja z chwili płatności – to ją realizujemy (lead mógł się zmienić po powrocie do pytań)
-  await saveBrief(orderId, { savedAt: new Date().toISOString(), lines: summaryLines(a), answers: a }).catch((e) => console.error("[brief]", (e as Error).message))
+  await saveBrief(orderId, { savedAt: new Date().toISOString(), lang: currentMarket().lang, market: currentMarket().id, lines: summaryLines(a), answers: a }).catch((e) => console.error("[brief]", (e as Error).message))
   await postWebhook(process.env.ORDER_WEBHOOK_URL ?? process.env.LEAD_WEBHOOK_URL, leadPayload(leadId, a, { status: "checkout", order: orderId, package: pkg?.key ?? "", items: content, total: total(items), second_song: second }))
 
   if (!s) {
@@ -101,12 +103,12 @@ export async function POST(req: Request) {
   try {
     const session = await s.checkout.sessions.create({
       mode: "payment",
-      locale: "pl",
+      locale: currentMarket().stripeLocale,
       customer_email: a.email,
       line_items: items.map((i) => ({
         quantity: 1,
         price_data: {
-          currency: "pln",
+          currency: currentMarket().currency.toLowerCase(),
           unit_amount: Math.round(i.price * 100),
           product_data: {
             name: NAMES[i.key] ?? i.key,
@@ -125,8 +127,11 @@ export async function POST(req: Request) {
         items: [...content, ...(items.some((i) => i.key === "shipping") ? ["shipping"] : [])].filter((v, i, arr) => arr.indexOf(v) === i).join(","),
         second: second ? "1" : "0",
         ...(second && secondOrder ? { secondOrder } : {}),
-        occ: val(a.occ, a.occOther).slice(0, 80),
-        style: val(a.style, a.styleOther).slice(0, 80),
+        lang: currentMarket().lang,
+        market: currentMarket().id,
+        // dla obsługi (PL): etykiety; kody są w zapisanej personalizacji (zamowienia-dane/<nr>.json)
+        occ: optionText("occ", a.occ, a.occOther, "pl").slice(0, 80),
+        style: optionText("style", a.style, a.styleOther, "pl").slice(0, 80),
         // do zdarzenia „Zakup” w Meta (webhook nie zna przeglądarki klienta)
         buyer: a.buyer.slice(0, 100),
         phone: a.phone.slice(0, 30),
