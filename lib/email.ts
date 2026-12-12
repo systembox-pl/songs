@@ -68,10 +68,13 @@ export function orderConfirmation(o: {
   order: string
   kidD?: string // dopełniacz imienia/imion, np. „Adama i Zosi”
   items: string[]
+  packageName?: string
+  deliverBy?: string // „13.12.2026, 05:41”
   total: number
   photosUrl?: string
 }) {
   const items = o.items.filter((k) => k !== "shipping")
+  const extras = items.filter((k) => ["version2", "poster", "card", "lyrics"].includes(k))
   const hasVideo = items.includes("video") || items.includes("pakiet")
   const hasTale = items.includes("tale") || items.includes("pakiet")
   const hasPendrive = items.includes("pendrive")
@@ -80,7 +83,7 @@ export function orderConfirmation(o: {
 
   const list = o.items.map((k) => `<li>${esc(ITEM_NAMES[k as keyof typeof ITEM_NAMES] ?? k)}</li>`).join("")
   const steps = [
-    `<li><b>Piosenka</b> – zwykle w ciągu 2 godzin, najpóźniej w 24 godziny. Link do odsłuchu i pobrania wyślemy e-mailem i SMS-em.</li>`,
+    `<li><b>Piosenka</b>${extras.length ? " (razem z " + extras.map((k) => esc(ITEM_NAMES[k as keyof typeof ITEM_NAMES].toLowerCase())).join(", ") + ")" : ""} – zwykle w ciągu 2 godzin, najpóźniej ${o.deliverBy ? `do ${esc(o.deliverBy)}` : "w 24 godziny"}. Link do odsłuchu i pobrania wyślemy e-mailem i SMS-em.</li>`,
     hasTale ? `<li><b>Bajka</b> – wyślemy ją osobnym e-mailem.</li>` : "",
     hasVideo ? `<li><b>Teledysk</b> – zrobimy go, gdy dodasz zdjęcia (do 10).</li>` : "",
     hasPendrive ? `<li><b>Pendrive</b> – wyślemy, gdy wszystko będzie gotowe. Numer przesyłki dostaniesz e-mailem.</li>` : "",
@@ -88,7 +91,7 @@ export function orderConfirmation(o: {
 
   const html = layout(
     `Dziękujemy! Piosenka${esc(forKid)} już powstaje`,
-    `<p style="margin:0 0 12px">Zamówienie <b>${esc(o.order)}</b> jest opłacone.</p>
+    `<p style="margin:0 0 12px">Zamówienie <b>${esc(o.order)}</b> jest opłacone.${o.packageName ? ` Pakiet: <b>${esc(o.packageName)}</b>.` : ""}</p>
 <ul style="margin:0 0 12px;padding-left:20px">${list}</ul>
 <p style="margin:0 0 16px">Zapłacono: <b>${zl(o.total)}</b></p>
 <p style="margin:0 0 6px;font-weight:bold">Co dalej</p>
@@ -106,7 +109,7 @@ ${hasVideo && o.photosUrl ? button(o.photosUrl, "Dodaj zdjęcia do teledysku") :
     ...o.items.map((k) => `- ${ITEM_NAMES[k as keyof typeof ITEM_NAMES] ?? k}`),
     "",
     "Co dalej:",
-    "- Piosenka: zwykle w ciągu 2 godzin, najpóźniej w 24 godziny. Link wyślemy e-mailem i SMS-em.",
+    `- Piosenka${extras.length ? " (razem z " + extras.map((k) => ITEM_NAMES[k as keyof typeof ITEM_NAMES].toLowerCase()).join(", ") + ")" : ""}: zwykle w ciągu 2 godzin, najpóźniej ${o.deliverBy ? `do ${o.deliverBy}` : "w 24 godziny"}. Link wyślemy e-mailem i SMS-em.`,
     ...[
       hasTale ? "- Bajka: wyślemy ją osobnym e-mailem." : "",
       hasVideo ? `- Teledysk: zrobimy go, gdy dodasz zdjęcia (do 10)${o.photosUrl ? `: ${o.photosUrl}` : "."}` : "",
@@ -120,7 +123,10 @@ ${hasVideo && o.photosUrl ? button(o.photosUrl, "Dodaj zdjęcia do teledysku") :
 }
 
 /** Piosenka gotowa – tekst wg COPY „E-mail 2” (copy/projekty/bambi-song-teksty.md). */
-export function songReady(o: { buyer?: string; forD: string; fromD?: string; kidM?: string; url: string }) {
+export function songReady(o: { buyer?: string; forD: string; fromD?: string; kidM?: string; url: string; extras?: boolean }) {
+  const getLine = o.extras
+    ? "Pod tym samym linkiem pobierzesz plik MP3, tekst i dodatki z pakietu: drugą wersję piosenki, plakat, kartę z kodem QR i tekst do druku. Link możesz przesłać dalej – zadziała u każdego."
+    : "Pod tym samym linkiem pobierzesz plik MP3 i tekst. Link możesz przesłać dalej – zadziała u każdego."
   const subject = `Piosenka dla ${o.forD} jest gotowa`
   const many = /,| i /.test(o.kidM ?? "")
   const preheader = o.kidM ? `Posłuchaj jej, zanim ${many ? "usłyszą" : "usłyszy"} ją ${o.kidM}.` : "Posłuchaj jej jako pierwszy."
@@ -131,7 +137,7 @@ export function songReady(o: { buyer?: string; forD: string; fromD?: string; kid
     `<p style="margin:0 0 10px">${hello}</p>
 <p style="margin:0">Piosenka dla ${esc(o.forD)}${fromPart} jest gotowa.</p>
 ${button(o.url, "Posłuchaj piosenki")}
-<p style="margin:0">Pod tym samym linkiem pobierzesz plik MP3 i tekst. Link możesz przesłać dalej – zadziała u każdego.</p>
+<p style="margin:0">${getLine}</p>
 ${cream(`Jeśli przycisk nie działa, skopiuj link:<br><a href="${o.url}" style="color:${C.btn};font-weight:700;word-break:break-all">${o.url}</a>`)}
 <p style="margin:18px 0 0">Pytania? Odpisz na tego maila.<br><b>Zespół Bambi Song</b></p>`,
     preheader,
@@ -143,7 +149,7 @@ ${cream(`Jeśli przycisk nie działa, skopiuj link:<br><a href="${o.url}" style=
     `Piosenka dla ${o.forD}${o.fromD ? ` od ${o.fromD}` : ""} jest gotowa.`,
     `Posłuchaj: ${o.url}`,
     "",
-    "Pod tym samym linkiem pobierzesz plik MP3 i tekst. Link możesz przesłać dalej – zadziała u każdego.",
+    getLine,
     "",
     "Pytania? Odpisz na tego maila.",
     "Zespół Bambi Song",

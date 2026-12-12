@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
-import { PRICES } from "@/lib/catalog"
+import { ITEM_NAMES, PRICES } from "@/lib/catalog"
 import { IMG } from "@/lib/content"
 import { EMPTY, forms, loadAnswers, saveAnswers, taleTitle, type Kid } from "@/lib/quiz"
 import { ORDER_KEY, SECOND_KEY } from "./order"
@@ -22,14 +22,14 @@ export function Thanks() {
   const [sid, setSid] = useState("")
 
   useEffect(() => {
-    let s: Saved & { sel?: { pakiet?: boolean; video?: boolean; tale?: boolean; pendrive?: boolean } } = {}
+    let s: Saved & { items?: string[]; sel?: { pakiet?: boolean; video?: boolean; tale?: boolean; pendrive?: boolean } } = {}
     try {
       s = JSON.parse(localStorage.getItem(ORDER_KEY) ?? "{}")
     } catch {
       /* ignore */
     }
     setSaved(s)
-    const fromSel = [s.sel?.pakiet ? "pakiet" : "", s.sel?.video ? "video" : "", s.sel?.tale ? "tale" : "", s.sel?.pendrive ? "pendrive" : ""].filter(Boolean)
+    const fromSel = s.items?.length ? s.items : [s.sel?.pakiet ? "pakiet" : "", s.sel?.video ? "video" : "", s.sel?.tale ? "tale" : "", s.sel?.pendrive ? "pendrive" : ""].filter(Boolean)
     const sid = params.get("session_id")
     setSid(sid ?? "")
     if (params.get("test") === "1") return setSt({ state: "test", order: params.get("order") ?? s.leadId ?? "", items: fromSel })
@@ -44,8 +44,10 @@ export function Thanks() {
             const k = `bs-px-${sid}`
             if (!localStorage.getItem(k)) {
               localStorage.setItem(k, "1")
-              gaEvent("purchase", { transaction_id: d.order || sid, currency: "PLN", value: d.value, items: (d.items ?? []).filter((x: string) => x !== "shipping").map((x: string) => ({ item_id: x, quantity: 1 })) })
-              pixelTrack("Purchase", `purchase_${sid}`, { value: d.value, currency: "PLN", content_ids: (d.items ?? []).filter((x: string) => x !== "shipping"), content_type: "product" })
+              // pakiet = jedna pozycja (udział pakietów w sprzedaży); dokupki – pozycje osobno
+              const ids: string[] = d.package ? [d.package] : (d.items ?? []).filter((x: string) => x !== "shipping")
+              gaEvent("purchase", { transaction_id: d.order || sid, currency: "PLN", value: d.value, ...(d.package ? { package_id: d.package } : {}), items: ids.map((x) => ({ item_id: x, quantity: 1 })) })
+              pixelTrack("Purchase", `purchase_${sid}`, { value: d.value, currency: "PLN", content_ids: ids, content_type: "product" })
             }
           } catch {
             /* ignore */
@@ -68,6 +70,8 @@ export function Thanks() {
   const hasVideo = st.items.includes("video") || st.items.includes("pakiet")
   const hasTale = st.items.includes("tale") || st.items.includes("pakiet")
   const hasPendrive = st.items.includes("pendrive")
+  const hasExtras = st.items.includes("poster")
+  const addable = (["version2", "video", "poster", "card", "lyrics"] as const).filter((k) => !st.items.includes(k) && !(k === "video" && hasVideo))
   const bought = st.state === "paid" || st.state === "test"
   const title = st.state === "unknown" ? "Dziękujemy za zamówienie" : f.D ? `Dziękujemy! Piosenka dla ${f.D} już powstaje` : "Dziękujemy! Piosenka już powstaje"
 
@@ -77,11 +81,11 @@ export function Thanks() {
     { label: "Wysyłamy", s: "next" },
   ]
 
-  const buyTale = async () => {
+  const buy = async (k: string) => {
     setBuying(true)
     setBuyErr("")
     try {
-      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: loadAnswers(), sel: { tale: true }, leadId: saved.leadId, extra: true, url: window.location.href, ...metaIds() }) })
+      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: loadAnswers(), add: [k], leadId: saved.leadId, extra: true, url: window.location.href, ...metaIds() }) })
       const d = await res.json().catch(() => ({}))
       if (!res.ok || !d.url) throw new Error()
       window.location.href = d.url
@@ -132,9 +136,10 @@ export function Thanks() {
           ))}
         </section>
 
-        {bought && (hasVideo || hasTale || hasPendrive) && (
+        {bought && (hasVideo || hasTale || hasPendrive || hasExtras) && (
           <p style={{ margin: 0, fontSize: 15, textAlign: "center" }} className="muted">
-            {hasVideo || hasTale ? "Bajkę i teledysk wyślemy osobno, gdy będą gotowe – dostaniesz e-mail i SMS. " : ""}
+            {hasExtras ? "Drugą wersję piosenki, plakat, kartę z kodem QR i tekst do druku dostaniesz razem z piosenką. " : ""}
+            {hasVideo || hasTale ? `${hasVideo && hasTale ? "Bajkę i teledysk" : hasTale ? "Bajkę" : "Teledysk"} wyślemy osobno, gdy ${hasVideo && hasTale ? "będą gotowe" : "będzie gotowy".replace("gotowy", hasTale ? "gotowa" : "gotowy")} – dostaniesz e-mail i SMS. ` : ""}
             {hasPendrive ? "Pendrive wyślemy, gdy wszystko będzie gotowe. Numer przesyłki dostaniesz e-mailem." : ""}
           </p>
         )}
@@ -160,9 +165,22 @@ export function Thanks() {
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 800, fontSize: 18 }}>Dodaj bajkę na dobranoc</div>
               <div style={{ fontSize: 15 }} className="muted">{f.M ? `${taleTitle(f)}, 3–5 minut.` : "3–5 minut do słuchania przed snem."}</div>
-              <button className="btn-outline" style={{ marginTop: 10 }} onClick={buyTale} disabled={buying}>{buying ? "Otwieram płatność…" : `Dodaj za ${PRICES.tale} zł`}</button>
+              <button className="btn-outline" style={{ marginTop: 10 }} onClick={() => buy("tale")} disabled={buying}>{buying ? "Otwieram płatność…" : `Dodaj za ${PRICES.tale} zł`}</button>
               {buyErr && <div className="err" role="alert" style={{ textAlign: "left", marginTop: 6 }}>{buyErr}</div>}
             </div>
+          </section>
+        )}
+
+        {bought && addable.length > 0 && (
+          <section className="card" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ fontWeight: 800, fontSize: 18 }}>Dodaj do piosenki</div>
+            {addable.map((k) => (
+              <div key={k} style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "space-between" }}>
+                <span style={{ fontSize: 15, fontWeight: 700 }}>{ITEM_NAMES[k]}</span>
+                <button className="btn-outline" style={{ minHeight: 40, padding: "0 12px", fontSize: 15, whiteSpace: "nowrap" }} onClick={() => buy(k)} disabled={buying}>+{PRICES[k]} zł</button>
+              </div>
+            ))}
+            {buyErr && <div className="err" role="alert" style={{ textAlign: "left" }}>{buyErr}</div>}
           </section>
         )}
 

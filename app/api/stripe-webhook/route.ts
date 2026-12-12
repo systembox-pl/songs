@@ -4,6 +4,7 @@ import { orderConfirmation, sendEmail } from "@/lib/email"
 import Stripe from "stripe"
 import { origin, postWebhook } from "@/lib/server"
 import { uploadUrl } from "@/lib/songs"
+import { getPackage, isPackageId, needsPhotos } from "@/lib/catalog"
 import { del, get, put } from "@vercel/blob"
 
 export const runtime = "nodejs"
@@ -37,14 +38,25 @@ export async function POST(req: Request) {
     const shipping = s.collected_information?.shipping_details ?? legacy ?? null
     // BLIK/P24: Stripe wysyła „completed” i „async_payment_succeeded” naraz – powiadomienie „opłacone” tylko raz
     const notify = status !== "paid" || (await firstPaidNotice(s.id))
+    // Termin realizacji liczony od chwili opłacenia (zdarzenie Stripe), nie od wejścia do koszyka
+    const paidAt = status === "paid" ? new Date(event.created * 1000) : null
+    const deliverBy = paidAt ? new Date(paidAt.getTime() + 24 * 3600 * 1000) : null
+    const itemsAll = (s.metadata?.items ?? "").split(",").filter(Boolean)
+    const pkgId = s.metadata?.package ?? ""
     const ok = !notify || await postWebhook(process.env.ORDER_WEBHOOK_URL ?? process.env.LEAD_WEBHOOK_URL, {
       status,
       order: s.metadata?.order ?? "",
       id: s.metadata?.lead ?? "",
       kid: s.metadata?.kid ?? "",
-      items: (s.metadata?.items ?? "").split(",").filter(Boolean),
+      package: pkgId,
+      package_name: isPackageId(pkgId) ? getPackage(pkgId).name : "",
+      items: itemsAll,
       total: (s.amount_total ?? 0) / 100,
       currency: s.currency,
+      paid_at: paidAt?.toISOString() ?? "",
+      deliver_by: deliverBy?.toISOString() ?? "",
+      deliver_by_pl: deliverBy ? warsaw(deliverBy) : "",
+      needs_photos: needsPhotos(itemsAll),
       email: s.customer_details?.email ?? s.customer_email ?? "",
       stripe_session: s.id,
       payment_intent: typeof s.payment_intent === "string" ? s.payment_intent : (s.payment_intent?.id ?? ""),
@@ -53,7 +65,7 @@ export async function POST(req: Request) {
       // link dla obsługi: wgranie gotowej piosenki → strona /piosenka/[kod]
       song_upload_url:
         status === "paid" && s.metadata?.order
-          ? `${uploadUrl(origin(req), s.metadata.order)}&d=${encodeURIComponent(s.metadata?.kidD ?? "")}&f=${encodeURIComponent(s.metadata?.fromD ?? "")}&s=${encodeURIComponent(s.id)}`
+          ? `${uploadUrl(origin(req), s.metadata.order.startsWith("BD-") && s.metadata.lead ? s.metadata.lead : s.metadata.order)}&d=${encodeURIComponent(s.metadata?.kidD ?? "")}&f=${encodeURIComponent(s.metadata?.fromD ?? "")}&s=${encodeURIComponent(s.id)}${pkgId ? `&p=${encodeURIComponent(pkgId)}` : s.metadata.order.startsWith("BD-") ? "&p=extra" : ""}`
           : "",
     })
     // E-mail do klienta: potwierdzenie opłaconego zamówienia (Resend; Idempotency-Key chroni przed duplikatem przy ponowieniu webhooka)
@@ -70,6 +82,8 @@ export async function POST(req: Request) {
         order: m.order ?? "",
         kidD: m.kidD || undefined,
         items: (m.items ?? "").split(",").filter(Boolean),
+        packageName: isPackageId(m.package) ? getPackage(m.package).name : undefined,
+        deliverBy: deliverBy ? warsaw(deliverBy) : undefined,
         total: (s.amount_total ?? 0) / 100,
         photosUrl: `${site}/zdjecia?s=${encodeURIComponent(s.id)}`,
       })
@@ -101,7 +115,7 @@ export async function POST(req: Request) {
         custom: {
           value: purchaseValue(s),
           currency: "PLN",
-          content_ids: (m.items ?? "").split(",").filter((k) => k && k !== "shipping"),
+          content_ids: m.package ? [m.package] : (m.items ?? "").split(",").filter((k) => k && k !== "shipping"),
           content_type: "product",
           order_id: m.order || undefined,
         },
@@ -139,4 +153,9 @@ async function firstPaidNotice(sessionId: string): Promise<boolean> {
       return true // w razie problemu z zapisem lepiej dubel niż brak powiadomienia
     }
   }
+}
+
+/** „13.12.2026, 05:41” w strefie Europe/Warsaw */
+function warsaw(d: Date) {
+  return new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(d)
 }

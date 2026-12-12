@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import { SongPage } from "@/components/song"
-import { getMeta, lyricBlocks } from "@/lib/songs"
+import { getMeta, listExtras, lyricBlocks } from "@/lib/songs"
 
 export const dynamic = "force-dynamic"
 
@@ -19,5 +19,6 @@ export async function generateMetadata({ params }: P) {
 export default async function Page({ params }: P) {
   const meta = await getMeta((await params).code)
   if (!meta) notFound()
-  return <SongPage code={meta.code} forD={meta.forD} fromD={meta.fromD} blocks={lyricBlocks(meta.lyrics)} />
+  const extras = await listExtras(meta.code)
+  return <SongPage code={meta.code} forD={meta.forD} fromD={meta.fromD} blocks={lyricBlocks(meta.lyrics)} extras={extras.map(({ kind, ext }) => ({ kind, ext }))} />
 }
