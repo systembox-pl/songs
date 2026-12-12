@@ -1,6 +1,6 @@
 # Polityka prywatności i plików cookies serwisu Bambi Song
 
-Obowiązuje od: 9 grudnia 2026 r.
+Obowiązuje od: 12 grudnia 2026 r.
 
 ## 1. Administrator danych
 Administratorem danych osobowych jest **IHUB GROUP spółka z ograniczoną odpowiedzialnością** z siedzibą w Warszawie, ul. Stefana Batorego 18/108, 02-591 Warszawa, KRS 0001135453, NIP 7011230049, REGON 540033180, kapitał zakładowy 5 000 zł (dalej: „my”, „Administrator”).
@@ -23,7 +23,7 @@ Prosimy podawać tylko informacje potrzebne do stworzenia piosenki. Nie potrzebu
 | Rozpatrywanie reklamacji, odstąpień, dochodzenie i obrona przed roszczeniami | art. 6 ust. 1 lit. f – prawnie uzasadniony interes |
 | Prowadzenie księgowości i rozliczeń podatkowych | art. 6 ust. 1 lit. c – obowiązek prawny |
 | Statystyki i ulepszanie strony (narzędzia analityczne) | art. 6 ust. 1 lit. a – zgoda wyrażona w banerze cookies |
-| Podstawowe, zbiorcze statystyki odwiedzin i sprzedaży bez plików cookies (Google Analytics w trybie zgody – przed wyrażeniem zgody) | art. 6 ust. 1 lit. f – prawnie uzasadniony interes (pomiar działania Sklepu); można wnieść sprzeciw (pkt 9) |
+| Podstawowe, zbiorcze statystyki odwiedzin i sprzedaży bez plików cookies (Vercel Web Analytics; Google Analytics w trybie zgody – przed wyrażeniem zgody) | art. 6 ust. 1 lit. f – prawnie uzasadniony interes (pomiar działania Sklepu); można wnieść sprzeciw (pkt 9) |
 | Reklama i remarketing w serwisach Meta (Facebook, Instagram) – piksel Meta w przeglądarce | art. 6 ust. 1 lit. a – zgoda wyrażona w banerze cookies |
 | Pomiar skuteczności reklam i ich optymalizacja – przekazanie Meta informacji o zdarzeniach w Sklepie (np. zakup) z naszego serwera (Conversions API) | art. 6 ust. 1 lit. f – prawnie uzasadniony interes (ocena, które reklamy prowadzą do sprzedaży); można wnieść sprzeciw (pkt 9) |
 
@@ -34,7 +34,7 @@ Teksty, melodie, śpiew i nagrania lektora tworzymy z wykorzystaniem narzędzi s
 
 ## 5. Komu przekazujemy dane
 Dane mogą otrzymać podmioty, które pomagają nam prowadzić serwis, wyłącznie w zakresie potrzebnym do ich zadań:
-1. **Vercel Inc.** – hosting strony i przechowywanie zdjęć do Teledysku (serwery w UE – Frankfurt; podmiot z USA).
+1. **Vercel Inc.** – hosting strony, przechowywanie zdjęć do Teledysku i zbiorcze statystyki odwiedzin bez plików cookies (Vercel Web Analytics) (serwery w UE – Frankfurt; podmiot z USA).
 2. **Stripe Payments Europe Ltd.** – obsługa płatności (BLIK, Przelewy24, karty, Apple Pay, Google Pay); Stripe częściowo przetwarza dane jako odrębny administrator.
 3. **Dostawcy narzędzi AI** – Anthropic, OpenAI, Google (pkt 4).
 4. **Google (YouTube)** – publikacja Teledysku jako filmu niepublicznego.
@@ -64,6 +64,7 @@ Niektórzy dostawcy (np. Vercel, Stripe, Resend, Google, Microsoft, Meta, Anthro
 
 ## 8. Pliki cookies i podobne technologie
 1. **Niezbędne** – zapamiętują odpowiedzi w Formularzu i przebieg zamówienia, zapewniają bezpieczeństwo płatności. Nie wymagają zgody.
+   **Statystyki odwiedzin bez plików cookies – Vercel Web Analytics.** Liczymy odwiedziny stron, źródło wejścia (np. parametry utm z reklamy), kraj, typ urządzenia i przeglądarki. Narzędzie nie zapisuje niczego w Twojej przeglądarce i nie tworzy identyfikatora, który pozwalałby Cię rozpoznać między wizytami (odwiedziny w ramach jednego dnia rozróżnia na podstawie skrótu z adresu IP i danych przeglądarki, którego nie przechowuje). Z adresów stron usuwamy dane zamówienia (np. klucze w linkach). Działa niezależnie od zgody w banerze, na podstawie prawnie uzasadnionego interesu (pkt 3); można wnieść sprzeciw (pkt 9).
 2. **Analityczne – Microsoft Clarity i Google Analytics 4** – pokazują, jak użytkownicy korzystają ze strony (np. odwiedziny, przejścia przez Formularz, zakupy; w Clarity – mapy kliknięć i nagrania sesji z ukrytymi danymi wpisywanymi w pola). Pliki cookies tych narzędzi zapisujemy **tylko po zgodzie** wyrażonej w banerze cookies.
    Google Analytics działa w trybie zgody (Consent Mode): dopóki nie wyrazisz zgody, przekazuje Google jedynie pomiary bez plików cookies i bez identyfikatora przeglądarki (np. że odwiedzono stronę lub dokonano zakupu, adres strony, przybliżona lokalizacja z adresu IP, typ urządzenia). Google wykorzystuje je do zbiorczych, modelowanych statystyk.
 3. **Marketingowe – piksel Meta** – pozwala mierzyć skuteczność reklam w serwisach Facebook i Instagram oraz kierować reklamy do osób, które odwiedziły stronę. Używamy go **tylko po zgodzie** wyrażonej w banerze cookies.
