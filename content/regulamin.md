@@ -1,6 +1,6 @@
 # Regulamin sklepu internetowego Bambi Song
 
-Obowiązuje od: 9 grudnia 2026 r.
+Obowiązuje od: 12 grudnia 2026 r.
 
 ## § 1. Sprzedawca
 1. Sklep internetowy Bambi Song, działający pod adresem www.bambisong.com (dalej: „Sklep”), prowadzi **IHUB GROUP spółka z ograniczoną odpowiedzialnością** z siedzibą w Warszawie, ul. Stefana Batorego 18/108, 02-591 Warszawa, wpisana do rejestru przedsiębiorców Krajowego Rejestru Sądowego pod numerem **KRS 0001135453**, prowadzonego przez Sąd Rejonowy dla m.st. Warszawy w Warszawie, Wydział Gospodarczy Krajowego Rejestru Sądowego, **NIP 7011230049**, **REGON 540033180**, kapitał zakładowy **5 000 zł** (dalej: „Sprzedawca”).
@@ -15,7 +15,9 @@ Obowiązuje od: 9 grudnia 2026 r.
 6. **Bajka** – nagranie audio (ok. 3–5 minut), w którym dziecko (dzieci) wskazane przez Klienta jest bohaterem.
 7. **Teledysk** – film z Piosenką w tle i zdjęciami dostarczonymi przez Klienta (do 10 zdjęć), udostępniany jako film niepubliczny w serwisie YouTube.
 8. **Pendrive** – nośnik pamięci z zapisanymi Produktami cyfrowymi zamówionymi przez Klienta.
-9. **Formularz** – pytania w Sklepie, w których Klient podaje informacje potrzebne do stworzenia Produktów cyfrowych.
+9. **Dodatki do Piosenki** – Produkty cyfrowe przygotowywane do zamówionej Piosenki: **Druga wersja** (ta sama Piosenka w innej aranżacji muzycznej, MP3), **Plakat** (grafika do samodzielnego wydruku z imieniem dziecka, tytułem Piosenki i motywem odtwarzacza muzyki; nie jest powiązany z żadnym serwisem muzycznym), **Karta prezentowa** (grafika do samodzielnego wydruku z imieniem dziecka, dedykacją i kodem QR prowadzącym do strony z Piosenką), **Tekst do druku** (tekst Piosenki w oprawie graficznej, PDF A4).
+10. **Pakiet** – zestaw Produktów cyfrowych w jednej cenie, wybierany przed zapłatą.
+11. **Formularz** – pytania w Sklepie, w których Klient podaje informacje potrzebne do stworzenia Produktów cyfrowych.
 
 ## § 3. Postanowienia ogólne
 1. Regulamin określa zasady składania zamówień, zawierania i wykonywania umów, płatności, reklamacji i odstąpienia od umowy.
@@ -29,19 +31,31 @@ Obowiązuje od: 9 grudnia 2026 r.
    | Produkt | Cena |
    |---|---|
    | Piosenka (także wspólna piosenka dla rodzeństwa – do 3 dzieci) | 47 zł |
-   | Bajka (także dla rodzeństwa – do 3 dzieci) | 67 zł |
+   | Druga wersja | 27 zł |
    | Teledysk | 37 zł |
-   | Pakiet Prezent (Piosenka + Bajka + Teledysk) | 119 zł |
+   | Plakat | 14 zł |
+   | Karta prezentowa | 7 zł |
+   | Tekst do druku | 7 zł |
+   | Bajka (także dla rodzeństwa – do 3 dzieci) | 67 zł |
    | Pendrive | 57 zł + 9,99 zł koszt wysyłki |
    | Kolejna Piosenka (dla tego samego Klienta, ten sam adres e-mail, do 60 dni od opłacenia pierwszej Piosenki) | 37 zł |
+
+   Pakiety:
+   | Pakiet | Zawartość | Cena |
+   |---|---|---|
+   | Moja piosenka | Piosenka | 47 zł |
+   | Wyjątkowy prezent | Piosenka, Druga wersja, Teledysk, Plakat, Karta prezentowa, Tekst do druku | 97 zł |
+   | Magiczny prezent | wszystko z pakietu Wyjątkowy prezent oraz Bajka | 127 zł |
+
+   Druga wersja, Teledysk, Plakat, Karta prezentowa, Tekst do druku, Bajka i Pendrive są dodatkami do zamówionej Piosenki – można je kupić w Pakiecie albo osobno, po opłaceniu Piosenki (na stronie podziękowania), w cenach podanych w tabeli. Cena przekreślona przy Pakiecie to suma cen Produktów wchodzących w jego skład kupowanych osobno.
 2. Cena podana przy zamówieniu jest wiążąca od chwili złożenia zamówienia. Kody rabatowe wpisuje się na stronie płatności; warunki każdego kodu określa jego opis.
 3. **Piosenki, Bajki i Teledyski są tworzone z wykorzystaniem narzędzi sztucznej inteligencji** (tekst, melodia, śpiew, lektor) na podstawie informacji podanych przez Klienta.
 4. Piosenka nie zawiera postaci, tytułów ani fragmentów cudzych utworów. Sprzedawca może pominąć w Produkcie cyfrowym informacje z Formularza, które naruszałyby § 3 ust. 3.
 5. Produkty cyfrowe powstają na podstawie odpowiedzi z Formularza, ale są utworami twórczymi: Sprzedawca nie gwarantuje dosłownego użycia każdego słowa z Formularza, a melodia, barwa głosu i aranżacja mogą różnić się od wyobrażeń Klienta. Odmienne oczekiwania artystyczne Klienta same w sobie nie oznaczają niezgodności z umową. Za niezgodność uznaje się w szczególności błędne imię, błędną płeć lub nadawcę, brak przesłania podanego w Formularzu albo wady techniczne nagrania.
 
 ## § 5. Zamówienie i zawarcie umowy
-1. Klient wypełnia Formularz, podaje imię, adres e-mail i numer telefonu, akceptuje Regulamin i Politykę prywatności, a na stronie zamówienia wybiera ewentualne dodatki.
-2. Przed zapłatą Klient widzi podsumowanie zamówienia (odpowiedzi z Formularza, wybrane produkty, łączną cenę) i może je zmienić.
+1. Klient wypełnia Formularz, podaje imię, adres e-mail i numer telefonu, akceptuje Regulamin i Politykę prywatności, a na stronie zamówienia wybiera Pakiet.
+2. Przed zapłatą Klient widzi podsumowanie zamówienia (dane Piosenki, wybrany Pakiet, łączną cenę na przycisku płatności) i może je zmienić.
 3. Kliknięcie przycisku „Zamawiam i płacę” oznacza złożenie zamówienia z obowiązkiem zapłaty.
 4. **Umowa zostaje zawarta z chwilą zaksięgowania płatności.** Sprzedawca potwierdza zawarcie umowy e-mailem, przesyłając treść zamówienia oraz link do Regulaminu (trwały nośnik).
 5. Sklep nie pokazuje podglądu Piosenki przed zapłatą. Przykładowe nagrania na stronie pokazują styl i jakość, a nie treść zamawianej Piosenki.
@@ -52,7 +66,7 @@ Obowiązuje od: 9 grudnia 2026 r.
 3. Dokument sprzedaży: po zapłacie Klient otrzymuje e-mailem paragon elektroniczny (potwierdzenie zakupu) wystawiany za pośrednictwem operatora płatności Stripe. Fakturę VAT Sprzedawca wystawia na życzenie Klienta – wystarczy napisać na adres kontakt@bambisong.com, podając dane do faktury; fakturę wysyłamy e-mailem.
 
 ## § 7. Termin i sposób wykonania
-1. **Piosenka:** zwykle w ciągu ok. 2 godzin, **nie później niż 24 godziny** od zaksięgowania płatności. Link do Piosenki (odsłuch, pobranie MP3 i tekstu) Sprzedawca wysyła e-mailem i SMS-em.
+1. **Piosenka:** zwykle w ciągu ok. 2 godzin, **nie później niż 24 godziny** od zaksięgowania płatności. Link do Piosenki (odsłuch, pobranie MP3 i tekstu) Sprzedawca wysyła e-mailem i SMS-em. **Druga wersja, Plakat, Karta prezentowa i Tekst do druku** razem z Piosenką, w tym samym terminie i pod tym samym linkiem. Dokupione po zamówieniu – nie później niż 24 godziny od zaksięgowania płatności za nie. Kod QR na Karcie prezentowej prowadzi do strony z Piosenką (ust. 8).
 2. **Bajka:** w ciągu 3 dni roboczych od zaksięgowania płatności, e-mailem i SMS-em.
 3. **Teledysk:** w ciągu 3 dni roboczych od dostarczenia przez Klienta zdjęć. Link do przesłania zdjęć Klient otrzymuje po zapłacie (na stronie podziękowania oraz e-mailem). Teledysk jest publikowany w serwisie YouTube jako film **niepubliczny** – dostępny wyłącznie dla osób, które znają link.
 4. **Brak zdjęć do Teledysku:** jeżeli Klient nie prześle zdjęć w ciągu 7 dni roboczych od zapłaty, mimo przypomnień wysłanych e-mailem i SMS-em, Teledysk nie zostanie wykonany, a cena Teledysku nie podlega zwrotowi.

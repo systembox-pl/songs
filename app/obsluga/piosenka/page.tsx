@@ -1,10 +1,10 @@
 import { SongUpload } from "@/components/song-upload"
-import { codeForOrder, getMeta, songKeyOk } from "@/lib/songs"
+import { codeForOrder, getMeta, listExtras, songKeyOk } from "@/lib/songs"
 
 export const dynamic = "force-dynamic"
 export const metadata = { title: "Wgraj piosenkę – obsługa Bambi Song", robots: { index: false, follow: false } }
 
-type P = { searchParams: Promise<{ o?: string; k?: string; d?: string; f?: string; s?: string }> }
+type P = { searchParams: Promise<{ o?: string; k?: string; d?: string; f?: string; s?: string; p?: string }> }
 
 export default async function Page({ searchParams }: P) {
   const q = await searchParams
@@ -19,5 +19,7 @@ export default async function Page({ searchParams }: P) {
     )
   const code = await codeForOrder(order)
   const meta = code ? await getMeta(code) : null
-  return <SongUpload order={order} k={key} sid={q.s ?? ""} initial={{ forD: meta?.forD ?? q.d ?? "", fromD: meta?.fromD ?? q.f ?? "", lyrics: meta?.lyrics ?? "", code: meta?.code ?? "" }} />
+  const extras = code ? await listExtras(code) : []
+  const withExtras = q.p === "gift" || q.p === "premium" || q.p === "extra" || extras.length > 0
+  return <SongUpload order={order} k={key} sid={q.s ?? ""} pkg={q.p ?? ""} withExtras={withExtras} have={extras.map((x) => `${x.kind}.${x.ext}`)} initial={{ forD: meta?.forD ?? q.d ?? "", fromD: meta?.fromD ?? q.f ?? "", lyrics: meta?.lyrics ?? "", code: meta?.code ?? "" }} />
 }

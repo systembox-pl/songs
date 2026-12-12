@@ -5,6 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { IMG } from "@/lib/content";
 import { Footer } from "./ui";
 
+const EXTRA_LABEL: Record<string, string> = {
+  version2: "Druga wersja muzyczna",
+  poster: "Plakat piosenki",
+  card: "Karta prezentowa z kodem QR",
+  lyrics: "Tekst piosenki do druku",
+};
+
 const fmt = (s: number) =>
   `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -13,11 +20,13 @@ export function SongPage({
   forD,
   fromD,
   blocks,
+  extras = [],
 }: {
   code: string;
   forD: string;
   fromD: string;
   blocks: { label: string; lines: string[] }[];
+  extras?: { kind: string; ext: string }[];
 }) {
   const src = `/api/piosenka/${code}`;
   const audio = useRef<HTMLAudioElement>(null);
@@ -269,6 +278,32 @@ export function SongPage({
           Zapisz plik MP3 u siebie – link działa co najmniej 12 miesięcy.
         </p>
       </section>
+
+      {extras.length > 0 && (
+        <section style={{ padding: "0 24px 24px", display: "flex", flexDirection: "column", gap: 10 }}>
+          <h2 className="h2" style={{ fontSize: 22, textAlign: "center" }}>Twoje dodatki</h2>
+          {extras.map((x) => {
+            const href = `${src}?plik=${x.kind}`;
+            const label = EXTRA_LABEL[x.kind] ?? x.kind;
+            return (
+              <div key={x.kind} className="card" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
+                <b style={{ fontSize: 16 }}>{label}</b>
+                {x.kind === "version2" && <audio controls preload="none" src={href} style={{ width: "100%" }} />}
+                <div style={{ display: "flex", gap: 8 }}>
+                  {x.ext !== "mp3" && (
+                    <a href={href} target="_blank" rel="noreferrer" className="btn-outline" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      Zobacz
+                    </a>
+                  )}
+                  <a href={`${href}&pobierz=1`} className="btn-outline" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    Pobierz {x.ext.toUpperCase()}
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      )}
 
       {blocks.length > 0 && (
         <section

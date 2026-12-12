@@ -77,3 +77,14 @@ textarea.input { padding: 14px 16px; resize: none; }
 body { padding-top: var(--cookie-h, 0px); }
 
 html { scroll-behavior: smooth; }
+
+/* Koszyk: pakiety (12.12) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.radio-dot { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; border: 2px solid #c9b994; background: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.radio-dot[data-on="1"] { border-color: var(--sel); }
+.radio-dot[data-on="1"]::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--sel); }
+label:has(> input.sr-only:focus-visible) { outline: 3px solid var(--btn); outline-offset: 2px; }
+.info-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; vertical-align: -2px; margin-left: 4px; padding: 0; width: 15px; height: 15px; border: 0; background: transparent; color: #9a9db0; cursor: pointer; }
+.info-btn::before { content: ""; position: absolute; inset: -14px; }
+.info-btn:hover, .info-btn[aria-expanded="true"] { color: var(--ink); }
+.btn s { color: rgba(255, 255, 255, 0.62); font-weight: 700; font-size: 0.86em; text-decoration-thickness: 1.5px; }

@@ -4,7 +4,18 @@ import { useState } from "react"
 
 type Init = { forD: string; fromD: string; lyrics: string; code: string }
 
-export function SongUpload({ order, k, sid, initial }: { order: string; k: string; sid: string; initial: Init }) {
+type ExtraKind = "version2" | "poster" | "card" | "lyrics"
+const EXTRA_FIELDS: { kind: ExtraKind; label: string; accept: string }[] = [
+  { kind: "version2", label: "Druga wersja muzyczna (MP3)", accept: "audio/mpeg,.mp3" },
+  { kind: "poster", label: "Plakat (PDF/PNG/JPG)", accept: "application/pdf,image/png,image/jpeg" },
+  { kind: "card", label: "Karta prezentowa z kodem QR (PDF/PNG/JPG)", accept: "application/pdf,image/png,image/jpeg" },
+  { kind: "lyrics", label: "Tekst do druku (PDF/PNG/JPG)", accept: "application/pdf,image/png,image/jpeg" },
+]
+
+export function SongUpload({ order, k, sid, pkg, withExtras, have, initial }: { order: string; k: string; sid: string; pkg: string; withExtras: boolean; have: string[]; initial: Init }) {
+  const [extraFiles, setExtraFiles] = useState<Partial<Record<ExtraKind, File>>>({})
+  const [haveNow, setHaveNow] = useState<string[]>(have)
+  const [step, setStep] = useState("")
   const [forD, setForD] = useState(initial.forD)
   const [fromD, setFromD] = useState(initial.fromD)
   const [lyrics, setLyrics] = useState(initial.lyrics)
@@ -26,6 +37,23 @@ export function SongUpload({ order, k, sid, initial }: { order: string; k: strin
     if (!file && !initial.code) return setErr("Dodaj plik MP3.")
     setBusy(true)
     try {
+      // 1) dodatki z pakietu – każdy osobno (limit 4 MB na żądanie), zanim pójdzie powiadomienie do klienta
+      for (const x of EXTRA_FIELDS) {
+        const f = extraFiles[x.kind]
+        if (!f) continue
+        setStep(`Wgrywam: ${x.label}…`)
+        const xd = new FormData()
+        xd.set("o", order)
+        xd.set("k", k)
+        xd.set("kind", x.kind)
+        xd.set("file", f)
+        const r = await fetch("/api/piosenka/plik", { method: "POST", body: xd })
+        const j = await r.json().catch(() => ({}))
+        if (!r.ok) throw new Error(j.error || `Nie udało się wgrać: ${x.label}`)
+        setHaveNow((h) => [...h.filter((v) => !v.startsWith(`${x.kind}.`)), `${x.kind}.${j.ext}`])
+      }
+      setExtraFiles({})
+      setStep("Zapisuję piosenkę…")
       const fd = new FormData()
       fd.set("o", order)
       fd.set("k", k)
@@ -48,6 +76,7 @@ export function SongUpload({ order, k, sid, initial }: { order: string; k: strin
       setErr((e2 as Error).message)
     } finally {
       setBusy(false)
+      setStep("")
     }
   }
 
@@ -88,6 +117,24 @@ export function SongUpload({ order, k, sid, initial }: { order: string; k: strin
           Plik MP3 (maks. 4 MB){initial.code ? " – piosenka jest już wgrana; dodaj plik tylko, jeśli chcesz ją podmienić (link zostaje ten sam)" : ""}
           <input type="file" accept="audio/mpeg,.mp3" onChange={(e) => setFile(e.target.files?.[0] ?? null)} style={{ display: "block", marginTop: 6 }} />
         </label>
+        {withExtras && (
+          <fieldset style={{ border: "1.5px solid var(--line)", borderRadius: 14, padding: "10px 14px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
+            <legend style={{ fontWeight: 800, fontSize: 15, padding: "0 6px" }}>Dodatki z pakietu{pkg ? ` (${pkg === "premium" ? "Magiczny prezent" : pkg === "gift" ? "Wyjątkowy prezent" : pkg})` : ""} – idą razem z piosenką</legend>
+            {EXTRA_FIELDS.map((x) => {
+              const got = haveNow.find((v) => v.startsWith(`${x.kind}.`))
+              return (
+                <label key={x.kind} style={{ fontWeight: 700, fontSize: 14 }}>
+                  {x.label} – maks. 4 MB {got ? <span style={{ color: "#1B7F3B" }}>✅ wgrany ({got.split(".")[1]})</span> : <span style={{ color: "#B3261E" }}>brak</span>}
+                  <input type="file" accept={x.accept} onChange={(e) => { const f = e.target.files?.[0]; setExtraFiles((m) => ({ ...m, [x.kind]: f })) }} style={{ display: "block", marginTop: 4 }} />
+                </label>
+              )
+            })}
+            {(() => {
+              const missing = EXTRA_FIELDS.filter((x) => !haveNow.some((v) => v.startsWith(`${x.kind}.`)) && !extraFiles[x.kind])
+              return missing.length > 0 && (notify || smsOn) ? <div style={{ fontSize: 14, fontWeight: 700, color: "#B3261E" }}>Uwaga: brakuje {missing.map((x) => x.label.split(" (")[0].toLowerCase()).join(", ")} – klient dostanie link bez nich.</div> : null
+            })()}
+          </fieldset>
+        )}
         <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 15 }}>
           <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} disabled={!sid} style={{ width: 20, height: 20, marginTop: 2 }} />
           <span>
@@ -102,7 +149,7 @@ export function SongUpload({ order, k, sid, initial }: { order: string; k: strin
           </span>
         </label>
         {err && <div style={{ color: "#B3261E", fontWeight: 700 }}>{err}</div>}
-        <button className="btn" disabled={busy}>{busy ? "Zapisuję…" : initial.code ? (notify || smsOn ? "Zapisz i wyślij klientowi" : "Zapisz zmiany") : "Zapisz i utwórz link"}</button>
+        <button className="btn" disabled={busy}>{busy ? step || "Zapisuję…" : initial.code ? (notify || smsOn ? "Zapisz i wyślij klientowi" : "Zapisz zmiany") : "Zapisz i utwórz link"}</button>
       </form>
       {url && (
         <div className="card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>

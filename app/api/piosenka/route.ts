@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { SONG_MAX_BYTES, codeForOrder, getMeta, saveSong, saveMeta, songKeyOk } from "@/lib/songs"
+import { SONG_MAX_BYTES, codeForOrder, getMeta, listExtras, saveSong, saveMeta, songKeyOk } from "@/lib/songs"
 import { origin, postWebhook } from "@/lib/server"
 import Stripe from "stripe"
 import { sendEmail, songReady } from "@/lib/email"
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
     try {
       if (!process.env.STRIPE_SECRET_KEY || !/^cs_[A-Za-z0-9_]+$/.test(sid)) throw new Error("brak sesji Stripe w linku – otwórz link z nowego powiadomienia na Telegramie")
       const s = await new Stripe(process.env.STRIPE_SECRET_KEY).checkout.sessions.retrieve(sid)
-      if (s.metadata?.order !== order || s.payment_status !== "paid") throw new Error("sesja Stripe nie pasuje do zamówienia")
+      if ((s.metadata?.order !== order && s.metadata?.lead !== order) || s.payment_status !== "paid") throw new Error("sesja Stripe nie pasuje do zamówienia")
       session = s
     } catch (e) {
       sessionError = (e as Error).message
@@ -66,7 +66,8 @@ export async function POST(req: Request) {
       if (!session) throw new Error(sessionError)
       const to = session.customer_details?.email ?? session.customer_email ?? ""
       if (!to) throw new Error("brak e-maila klienta w Stripe")
-      const mail = songReady({ buyer: session.metadata?.buyer || undefined, forD, fromD, kidM: session.metadata?.kid || undefined, url })
+      const extras = (await listExtras(meta.code)).length > 0
+      const mail = songReady({ buyer: session.metadata?.buyer || undefined, forD, fromD, kidM: session.metadata?.kid || undefined, url, extras })
       const ok = await sendEmail({ to, ...mail, idempotencyKey: `song-ready/${order}/${meta.updated}` })
       if (!ok) throw new Error("Resend nie przyjął wiadomości (szczegóły w logach Vercela: [email])")
       emailed = to
