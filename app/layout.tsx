@@ -1,14 +1,29 @@
 import type { Metadata, Viewport } from "next"
 import { CookieConsent } from "@/components/cookies"
 import { Traffic } from "@/components/traffic"
+import { SITE } from "@/lib/seo"
 import "./globals.css"
 
+const DESC =
+  "Spersonalizowana piosenka dla dziecka z jego imieniem, tym, co lubi, i Twoimi słowami. Wyjątkowy prezent na urodziny, Święta czy na dobranoc – od 47 zł, zwykle gotowa w 2 godziny."
+
+// Indeksowanie włączone 12.12 (decyzja Jerzego). Strony z danymi firmy, koszyk, płatność i linki klientów mają noindex we własnych metadanych.
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: "Piosenka z imieniem dziecka – prezent, do którego będzie wracać latami | Bambi Song",
-  description: "Spersonalizowana piosenka dla dziecka: z imieniem, tym, co lubi, i Twoimi słowami. 47 zł, zwykle gotowa w 2 godziny.",
-  openGraph: { title: "Posłuchaj: piosenka, w której dziecko słyszy swoje imię", images: ["/img/hero-sluchawki.webp"] },
-  // Przed startem marki strona nie jest indeksowana.
-  robots: { index: false, follow: false },
+  description: DESC,
+  applicationName: "Bambi Song",
+  openGraph: {
+    type: "website",
+    locale: "pl_PL",
+    siteName: "Bambi Song",
+    title: "Posłuchaj: piosenka, w której dziecko słyszy swoje imię",
+    description: DESC,
+    images: [{ url: "/img/og.jpg", width: 1200, height: 630, alt: "Bambi Song – piosenka z imieniem Twojego dziecka" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/img/og.jpg"] },
+  robots: { index: true, follow: true },
+  formatDetection: { telephone: false },
 }
 
 export const viewport: Viewport = {

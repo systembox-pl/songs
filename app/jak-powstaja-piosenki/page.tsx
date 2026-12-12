@@ -1,7 +1,8 @@
 import Link from "next/link"
 import { Footer } from "@/components/ui"
 
-export const metadata = { title: "Jak powstają piosenki – Bambi Song" }
+// noindex, dopóki pierwsze zdanie ma „[kto – do uzupełnienia]” – potem zmienić na index i dodać do app/sitemap.ts.
+export const metadata = { title: "Jak powstają piosenki – Bambi Song", robots: { index: false, follow: true } }
 
 // COPY 1.8 – pierwsze zdanie do uzupełnienia przez Jerzego; ostatnie – tylko jeśli każdą piosenkę odsłuchuje człowiek (decyzja 7).
 export default function Page() {
