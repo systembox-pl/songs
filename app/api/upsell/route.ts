@@ -20,7 +20,7 @@ const OFFERS: OfferId[] = ["upgrade_gift", "upgrade_premium", "first_tale", "nex
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "")
 
 export async function POST(req: Request) {
-  let b: { o?: unknown; k?: unknown; offer?: unknown; addons?: unknown; tale?: { who?: unknown; name?: unknown; sex?: unknown; age?: unknown; theme?: unknown }; eventId?: unknown; url?: unknown; fbc?: unknown; fbp?: unknown; test?: unknown }
+  let b: { o?: unknown; k?: unknown; embedded?: unknown; offer?: unknown; addons?: unknown; tale?: { who?: unknown; name?: unknown; sex?: unknown; age?: unknown; theme?: unknown }; eventId?: unknown; url?: unknown; fbc?: unknown; fbp?: unknown; test?: unknown }
   try {
     b = await req.json()
   } catch {
@@ -29,6 +29,7 @@ export async function POST(req: Request) {
   const order = typeof b.o === "string" ? b.o : ""
   if (!orderKeyOk(order, typeof b.k === "string" ? b.k : "")) return NextResponse.json({ error: "forbidden" }, { status: 403 })
   const offerId = OFFERS.find((x) => x === b.offer)
+  const embedded = b.embedded === true && !!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
   if (!offerId) return NextResponse.json({ error: "offer" }, { status: 400 })
   const l = await getLedger(order)
   if (!l || !l.txs.length) return NextResponse.json({ error: "order" }, { status: 404 })
@@ -80,7 +81,7 @@ export async function POST(req: Request) {
 
   // ten sam wybór w ciągu 10 min = ta sama sesja Stripe (podwójne kliknięcie nie tworzy drugiej płatności)
   const idem = createHash("sha256")
-    .update([order, offerId, offer.adds.join(","), offer.price, JSON.stringify(tale), Math.floor(Date.now() / 600_000)].join("|"))
+    .update([order, offerId, offer.adds.join(","), offer.price, JSON.stringify(tale), embedded ? "e" : "h", Math.floor(Date.now() / 600_000)].join("|"))
     .digest("hex")
   const lockPath = `upsell-sesje/${idem}.json`
   try {
@@ -88,7 +89,7 @@ export async function POST(req: Request) {
     if (prev?.statusCode === 200 && prev.stream) {
       const p = JSON.parse(await new Response(prev.stream).text()) as { id: string; url: string }
       const ps = await stripe.checkout.sessions.retrieve(p.id)
-      if (ps.status === "open" && ps.url) return NextResponse.json({ url: ps.url, price: offer.price })
+      if (ps.status === "open" && ps.ui_mode === (embedded ? "embedded_page" : "hosted_page")) return NextResponse.json({ url: ps.url, clientSecret: embedded ? ps.client_secret : null, price: offer.price })
     }
   } catch {
     /* brak blokady – tworzymy sesję */
@@ -124,8 +125,9 @@ export async function POST(req: Request) {
           test: testCode(b.test) ?? "",
         },
         payment_intent_data: { metadata: { order: txOrder, parent: order } },
-        success_url: `${site}/dziekujemy?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${site}/dziekujemy?o=${encodeURIComponent(order)}&k=${orderKey(order)}`,
+        ...(embedded
+          ? { ui_mode: "embedded_page" as const, return_url: `${site}/dziekujemy?session_id={CHECKOUT_SESSION_ID}` }
+          : { success_url: `${site}/dziekujemy?session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${site}/dziekujemy?o=${encodeURIComponent(order)}&k=${orderKey(order)}` }),
       },
     )
     await put(lockPath, JSON.stringify({ id: session.id, url: session.url }), { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true }).catch(() => null)
@@ -141,7 +143,7 @@ export async function POST(req: Request) {
         custom: { value: net(offer!.price), currency: "PLN", content_ids: [offerId], content_type: "product", content_category: "upsell", num_items: 1 },
       }),
     )
-    return NextResponse.json({ url: session.url, price: offer.price })
+    return NextResponse.json({ url: session.url, clientSecret: embedded ? session.client_secret : null, price: offer.price })
   } catch (e) {
     console.error("[upsell]", (e as Error).message)
     return NextResponse.json({ error: "stripe" }, { status: 502 })

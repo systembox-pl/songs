@@ -29,7 +29,7 @@ async function secondSongOk(s: Stripe | null, sessionId: unknown, email: string)
 // „Zamawiam i płacę” → sesja Stripe Checkout (PLN; BLIK, P24, karta, Apple/Google Pay – według metod włączonych w panelu Stripe).
 // Bez checkboxa zgody na stronie (decyzja Jerzego 7.12) – informacja o braku odstąpienia jest w regulaminie i FAQ.
 export async function POST(req: Request) {
-  let body: { answers?: unknown; package?: unknown; leadId?: unknown; secondOf?: unknown; eventId?: unknown; url?: unknown; fbc?: unknown; fbp?: unknown; test?: unknown }
+  let body: { answers?: unknown; package?: unknown; embedded?: unknown; leadId?: unknown; secondOf?: unknown; eventId?: unknown; url?: unknown; fbc?: unknown; fbp?: unknown; test?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -45,6 +45,8 @@ export async function POST(req: Request) {
   const secondOrder = pkgId === "basic" ? await secondSongOk(s, body.secondOf, a.email) : false
   const second = secondOrder !== false
   const pkg = packageLine(pkgId, second)
+  // płatność na naszej stronie (Embedded Checkout), gdy jest klucz publiczny i przeglądarka o nią prosi
+  const embedded = body.embedded === true && !!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
   const items: { key: string; price: number }[] = [{ key: pkg.key, price: pkg.price }]
   // zawartość zamówienia (do realizacji, maila, analityki): pakiet rozpisany na produkty
   const content: string[] = [...pkg.items]
@@ -136,10 +138,11 @@ export async function POST(req: Request) {
         test: testCode(body.test) ?? "",
       },
       payment_intent_data: { metadata: { order: orderId, lead: leadId } },
-      success_url: `${base}/dziekujemy?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${base}/zamowienie`,
+      ...(embedded
+        ? { ui_mode: "embedded_page" as const, return_url: `${base}/dziekujemy?session_id={CHECKOUT_SESSION_ID}` }
+        : { success_url: `${base}/dziekujemy?session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${base}/zamowienie` }),
     })
-    return NextResponse.json({ url: session.url })
+    return NextResponse.json({ url: session.url, clientSecret: embedded ? session.client_secret : null, price: pkg.price })
   } catch (e) {
     console.error("[checkout]", (e as Error).message)
     return NextResponse.json({ error: "stripe" }, { status: 502 })

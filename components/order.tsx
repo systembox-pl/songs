@@ -8,6 +8,7 @@ import { HERO_DEMO, IMG } from "@/lib/content"
 import { forms, loadAnswers, val, type Answers } from "@/lib/quiz"
 import { metaIds, newEventId, pixelTrack } from "@/lib/meta-client"
 import { gaEvent, netPLN } from "@/lib/ga-client"
+import { EMBEDDED_PAY, goToPayment } from "@/lib/pay-client"
 import { BackIcon, PauseIcon, PayRow, PlayIcon, TopBar, usePlayer } from "./ui"
 import { PackagePicker } from "./packages"
 import { productInfos } from "./product-info"
@@ -136,11 +137,20 @@ export function Order() {
     }
     try {
       const eventId = newEventId("checkout")
-      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: a, package: pkg, leadId, secondOf: isSecond ? second : undefined, eventId, url: window.location.href, ...metaIds() }) })
+      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: a, package: pkg, embedded: EMBEDDED_PAY, leadId, secondOf: isSecond ? second : undefined, eventId, url: window.location.href, ...metaIds() }) })
       const d = await res.json().catch(() => ({}))
-      if (!res.ok || !d.url) throw new Error(d.error)
+      if (!res.ok || (!d.url && !d.clientSecret)) throw new Error(d.error)
       gaEvent("begin_checkout", { currency: "PLN", value: netPLN(price), items: [{ item_id: pkg, item_name: p.name, price: netPLN(price), quantity: 1 }] })
       pixelTrack("InitiateCheckout", eventId, { value: netPLN(price), currency: "PLN", content_ids: [pkg], content_type: "product", num_items: 1 })
+      const paid = goToPayment(
+        { clientSecret: d.clientSecret, title: p.name, sub: forLine, price, compareAt: pkg !== "basic" && fullValue > price ? fullValue : undefined, back: "/zamowienie", backLabel: "Zmień pakiet" },
+        (u) => router.push(u),
+      )
+      if (paid) {
+        setPaying(false)
+        payLock.current = false
+        return
+      }
       window.location.href = d.url
     } catch {
       setPayErr("Nie udało się otworzyć płatności. Spróbuj jeszcze raz za chwilę.")

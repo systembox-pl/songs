@@ -9,6 +9,7 @@ import type { Offer, OfferId } from "@/lib/offers"
 import { EMPTY, loadAnswers, saveAnswers } from "@/lib/quiz"
 import { metaIds, newEventId, pixelTrack } from "@/lib/meta-client"
 import { gaEvent, netPLN } from "@/lib/ga-client"
+import { EMBEDDED_PAY, goToPayment } from "@/lib/pay-client"
 import { SECOND_KEY } from "./order"
 import { InfoButton, NEW_PRICE, NoOrphan, OLD_PRICE, Popover, type InfoId } from "./packages"
 import { productInfos } from "./product-info"
@@ -42,6 +43,14 @@ type View = {
 }
 type Just = { id: string; order: string; type: string; offer: string; items: ItemKey[]; amount: number; value: number; upsell: boolean }
 type State = { kind: "loading" | "pending" | "slow" | "failed" | "test" | "paid" | "legacy" | "unknown"; view?: View; key?: string; order?: string; retry?: string }
+
+const OFFER_TITLE: Record<string, string> = {
+  upgrade_gift: "Rozszerzenie do pakietu Wyjątkowy prezent",
+  upgrade_premium: "Rozszerzenie do pakietu Magiczny prezent",
+  first_tale: "Bajka audio",
+  next_tale: "Kolejna bajka audio",
+  addons: "Dodatki do piosenki",
+}
 
 const TX_LABEL: Record<string, string> = {
   initial_order: "Zamówienie",
@@ -159,12 +168,20 @@ export function Thanks() {
     setErr("")
     const eventId = newEventId("upsell")
     try {
-      const res = await fetch("/api/upsell", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ o: v.order, k: st.key, offer, ...extra, eventId, url: window.location.href, ...metaIds() }) })
+      const res = await fetch("/api/upsell", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ o: v.order, k: st.key, offer, embedded: EMBEDDED_PAY, ...extra, eventId, url: window.location.href, ...metaIds() }) })
       const d = await res.json().catch(() => ({}))
-      if (!res.ok || !d.url) throw new Error(d.error)
+      if (!res.ok || (!d.url && !d.clientSecret)) throw new Error(d.error)
       const value = netPLN(d.price ?? price ?? 0)
       gaEvent("upsell_checkout_started", { order_id: v.order, offer_id: offer, original_package_id: v.basePackage, current_package_id: v.package, value, currency: "PLN" })
       pixelTrack("InitiateCheckout", eventId, { value, currency: "PLN", content_ids: [offer], content_type: "product", content_category: "upsell", num_items: 1 })
+      const title = OFFER_TITLE[offer] ?? "Dodatek do zamówienia"
+      const sub = offer === "next_tale" && extra.tale?.name ? `${extra.tale.name} w roli głównej` : [v.kidD ? `Dla ${v.kidD}` : "", `zamówienie ${v.order}`].filter(Boolean).join(" · ")
+      const back = `/dziekujemy?o=${encodeURIComponent(v.order)}&k=${st.key}`
+      if (goToPayment({ clientSecret: d.clientSecret, title, sub, price: d.price ?? price ?? 0, back, backLabel: "Wróć do zamówienia" }, (u) => router.push(u))) {
+        setBusy("")
+        lock.current = false
+        return
+      }
       window.location.href = d.url
     } catch (e) {
       const code = (e as Error).message
