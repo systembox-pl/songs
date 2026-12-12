@@ -235,5 +235,7 @@ export function summaryLines(a: Answers): [string, string][] {
     ["Lubi", likes],
     ["Przesłanie", a.message.trim() ? `„${a.message.trim()}”` : ""],
     ["Wasze", ours],
+    ["Zdrobnienie", a.nick.trim()],
+    ["Wymowa", a.pron.trim()],
   ].filter(([, v]) => v) as [string, string][]
 }

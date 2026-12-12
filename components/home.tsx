@@ -190,9 +190,7 @@ export function Home() {
             <img src={IMG.tale} alt="" width={44} height={33} style={{ width: 44, height: "auto" }} loading="lazy" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={IMG.video} alt="" width={44} height={26} style={{ width: 44, height: "auto" }} loading="lazy" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={IMG.pendrive} alt="" width={26} height={36} style={{ width: 26, height: "auto" }} loading="lazy" />
-            <span style={{ fontSize: 15 }} className="muted">Możesz też dodać bajkę, teledysk i pendrive.</span>
+            <span style={{ fontSize: 15 }} className="muted">W pakietach prezentowych także: druga wersja, teledysk, plakat, karta z kodem QR i bajka.</span>
           </div>
           <PayRow />
         </div>

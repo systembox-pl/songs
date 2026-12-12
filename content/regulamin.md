@@ -37,7 +37,6 @@ Obowiązuje od: 12 grudnia 2026 r.
    | Karta prezentowa | 7 zł |
    | Tekst do druku | 7 zł |
    | Bajka (także dla rodzeństwa – do 3 dzieci) | 67 zł |
-   | Pendrive | 57 zł + 9,99 zł koszt wysyłki |
    | Kolejna Piosenka (dla tego samego Klienta, ten sam adres e-mail, do 60 dni od opłacenia pierwszej Piosenki) | 37 zł |
 
    Pakiety:
@@ -47,7 +46,18 @@ Obowiązuje od: 12 grudnia 2026 r.
    | Wyjątkowy prezent | Piosenka, Druga wersja, Teledysk, Plakat, Karta prezentowa, Tekst do druku | 97 zł |
    | Magiczny prezent | wszystko z pakietu Wyjątkowy prezent oraz Bajka | 127 zł |
 
-   Druga wersja, Teledysk, Plakat, Karta prezentowa, Tekst do druku, Bajka i Pendrive są dodatkami do zamówionej Piosenki – można je kupić w Pakiecie albo osobno, po opłaceniu Piosenki (na stronie podziękowania), w cenach podanych w tabeli. Cena przekreślona przy Pakiecie to suma cen Produktów wchodzących w jego skład kupowanych osobno.
+   Oferty po opłaceniu zamówienia (strona zamówienia, dostępna z linku w e-mailu):
+   | Oferta | Cena |
+   |---|---|
+   | Rozszerzenie pakietu Moja piosenka do Wyjątkowy prezent | 50 zł |
+   | Rozszerzenie pakietu Moja piosenka do Magiczny prezent | 80 zł |
+   | Rozszerzenie pakietu Wyjątkowy prezent do Magiczny prezent (dodanie Bajki) | 30 zł |
+   | Kolejna Piosenka (osobna personalizacja) | 37 zł |
+   | Bajka do pakietu Moja piosenka | 67 zł |
+   | Kolejna Bajka (nowa historia – dla tego samego albo innego dziecka) | 37 zł |
+   | Pojedyncze Dodatki do Piosenki (pakiet Moja piosenka) | ceny z tabeli powyżej |
+
+   Przy rozszerzeniu pakietu Klient dopłaca różnicę; kwoty zapłacone wcześniej za pojedyncze Dodatki wchodzące w skład docelowego Pakietu są zaliczane na poczet dopłaty. Cena przekreślona przy Pakiecie lub ofercie to suma cen jednostkowych Produktów wchodzących w jej skład (albo cena regularna Produktu), a nie wcześniejsza cena Pakietu. Każda dodatkowa płatność jest osobną umową, zawieraną po potwierdzeniu przez Klienta na stronie płatności.
 2. Cena podana przy zamówieniu jest wiążąca od chwili złożenia zamówienia. Kody rabatowe wpisuje się na stronie płatności; warunki każdego kodu określa jego opis.
 3. **Piosenki, Bajki i Teledyski są tworzone z wykorzystaniem narzędzi sztucznej inteligencji** (tekst, melodia, śpiew, lektor) na podstawie informacji podanych przez Klienta.
 4. Piosenka nie zawiera postaci, tytułów ani fragmentów cudzych utworów. Sprzedawca może pominąć w Produkcie cyfrowym informacje z Formularza, które naruszałyby § 3 ust. 3.
@@ -66,7 +76,7 @@ Obowiązuje od: 12 grudnia 2026 r.
 3. Dokument sprzedaży: po zapłacie Klient otrzymuje e-mailem paragon elektroniczny (potwierdzenie zakupu) wystawiany za pośrednictwem operatora płatności Stripe. Fakturę VAT Sprzedawca wystawia na życzenie Klienta – wystarczy napisać na adres kontakt@bambisong.com, podając dane do faktury; fakturę wysyłamy e-mailem.
 
 ## § 7. Termin i sposób wykonania
-1. **Piosenka:** zwykle w ciągu ok. 2 godzin, **nie później niż 24 godziny** od zaksięgowania płatności. Link do Piosenki (odsłuch, pobranie MP3 i tekstu) Sprzedawca wysyła e-mailem i SMS-em. **Druga wersja, Plakat, Karta prezentowa i Tekst do druku** razem z Piosenką, w tym samym terminie i pod tym samym linkiem. Dokupione po zamówieniu – nie później niż 24 godziny od zaksięgowania płatności za nie. Kod QR na Karcie prezentowej prowadzi do strony z Piosenką (ust. 8).
+1. **Piosenka:** zwykle w ciągu ok. 2 godzin, **nie później niż 24 godziny** od zaksięgowania płatności. Link do Piosenki (odsłuch, pobranie MP3 i tekstu) Sprzedawca wysyła e-mailem i SMS-em. **Druga wersja, Plakat, Karta prezentowa i Tekst do druku** razem z Piosenką, w tym samym terminie i pod tym samym linkiem. Dokupione po zamówieniu – nie później niż 24 godziny od zaksięgowania płatności za nie. Kolejna Bajka – w ciągu 3 dni roboczych od zaksięgowania płatności. Kod QR na Karcie prezentowej prowadzi do strony z Piosenką (ust. 8).
 2. **Bajka:** w ciągu 3 dni roboczych od zaksięgowania płatności, e-mailem i SMS-em.
 3. **Teledysk:** w ciągu 3 dni roboczych od dostarczenia przez Klienta zdjęć. Link do przesłania zdjęć Klient otrzymuje po zapłacie (na stronie podziękowania oraz e-mailem). Teledysk jest publikowany w serwisie YouTube jako film **niepubliczny** – dostępny wyłącznie dla osób, które znają link.
 4. **Brak zdjęć do Teledysku:** jeżeli Klient nie prześle zdjęć w ciągu 7 dni roboczych od zapłaty, mimo przypomnień wysłanych e-mailem i SMS-em, Teledysk nie zostanie wykonany, a cena Teledysku nie podlega zwrotowi.

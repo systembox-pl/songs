@@ -72,6 +72,7 @@ export function orderConfirmation(o: {
   deliverBy?: string // „13.12.2026, 05:41”
   total: number
   photosUrl?: string
+  orderUrl?: string // bezpieczny link do strony zamówienia
 }) {
   const items = o.items.filter((k) => k !== "shipping")
   const extras = items.filter((k) => ["version2", "poster", "card", "lyrics"].includes(k))
@@ -97,6 +98,7 @@ export function orderConfirmation(o: {
 <p style="margin:0 0 6px;font-weight:bold">Co dalej</p>
 <ul style="margin:0;padding-left:20px">${steps}</ul>
 ${hasVideo && o.photosUrl ? button(o.photosUrl, "Dodaj zdjęcia do teledysku") : ""}
+${o.orderUrl ? `<p style="margin:16px 0 0">Twoje zamówienie (status, szczegóły, zdjęcia): <a href="${o.orderUrl}" style="color:${C.btn};font-weight:700">zobacz zamówienie</a>.</p>` : ""}
 <p style="margin:16px 0 0;color:${C.muted};font-size:15px">Wiadomość nie dotarła albo coś się nie zgadza? Po prostu odpisz na tego maila.</p>`,
     "",
     { hero: true },
@@ -116,6 +118,7 @@ ${hasVideo && o.photosUrl ? button(o.photosUrl, "Dodaj zdjęcia do teledysku") :
       hasPendrive ? "- Pendrive: wyślemy, gdy wszystko będzie gotowe." : "",
     ].filter(Boolean),
     "",
+    ...(o.orderUrl ? ["", `Twoje zamówienie: ${o.orderUrl}`] : []),
     `Pytania? Odpisz na tego maila albo napisz na ${CONTACT_EMAIL}.`,
   ].join("\n")
 
@@ -153,6 +156,65 @@ ${cream(`Jeśli przycisk nie działa, skopiuj link:<br><a href="${o.url}" style=
     "",
     "Pytania? Odpisz na tego maila.",
     "Zespół Bambi Song",
+  ].join("\n")
+  return { subject, html, text }
+}
+
+/** Potwierdzenie dodatkowego zakupu (rozszerzenie pakietu, dodatek, kolejna bajka). */
+export function upsellConfirmation(o: {
+  order: string
+  kidD?: string
+  type: string
+  added: string[]
+  tale?: { who: string; name: string; theme: string }
+  amount: number
+  packageName: string
+  contents: string[]
+  photosUrl?: string
+  orderUrl?: string
+}) {
+  const name = (k: string) => ITEM_NAMES[k as keyof typeof ITEM_NAMES] ?? k
+  const what =
+    o.type === "package_upgrade"
+      ? `Twoje zamówienie zostało rozszerzone do pakietu „${o.packageName}”.`
+      : o.type === "additional_story"
+        ? `Dodaliśmy kolejną bajkę${o.tale?.name ? ` – ${o.tale.name} w roli głównej` : ""}. To osobna, nowa historia.`
+        : "Dodatkowy produkt został dodany do Twojego zamówienia."
+  const added = o.type === "additional_story" ? ["Kolejna bajka audio"] : o.added.map(name)
+  const subject = `Dziękujemy! Prezent${o.kidD ? ` dla ${o.kidD}` : ""} został rozszerzony (zamówienie ${o.order})`
+  const steps = [
+    o.added.some((k) => ["version2", "poster", "card", "lyrics"].includes(k)) ? "Drugą wersję, plakat, kartę i tekst do druku dostaniesz razem z piosenką (albo w ciągu 24 godzin, jeśli piosenka jest już gotowa)." : "",
+    o.added.includes("video") ? "Teledysk zrobimy w ciągu 3 dni roboczych od dodania zdjęć." : "",
+    o.added.includes("tale") || o.type === "additional_story" ? "Bajkę wyślemy w ciągu 3 dni roboczych, e-mailem i SMS-em." : "",
+  ].filter(Boolean)
+  const html = layout(
+    "Twój prezent został rozszerzony! ❤️",
+    `<p style="margin:0 0 12px">${esc(what)}</p>
+<p style="margin:0 0 6px;font-weight:bold">Dokupione</p>
+<ul style="margin:0 0 12px;padding-left:20px">${added.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+<p style="margin:0 0 12px">Dopłata: <b>${zl(o.amount)}</b></p>
+<p style="margin:0 0 6px;font-weight:bold">Twoje zamówienie ${esc(o.order)} zawiera teraz</p>
+<ul style="margin:0 0 12px;padding-left:20px">${o.contents.map((k) => `<li>${esc(name(k))}</li>`).join("")}</ul>
+${steps.length ? `<p style="margin:0 0 6px;font-weight:bold">Co dalej</p><ul style="margin:0;padding-left:20px">${steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+${o.photosUrl ? button(o.photosUrl, "Dodaj zdjęcia do teledysku") : o.orderUrl ? button(o.orderUrl, "Zobacz zamówienie") : ""}
+<p style="margin:16px 0 0;color:${C.muted};font-size:15px">Pytania? Po prostu odpisz na tego maila.</p>`,
+    "",
+  )
+  const text = [
+    "Twój prezent został rozszerzony!",
+    what,
+    "",
+    "Dokupione:",
+    ...added.map((x) => `- ${x}`),
+    `Dopłata: ${zl(o.amount)}`,
+    "",
+    `Zamówienie ${o.order} zawiera teraz:`,
+    ...o.contents.map((k) => `- ${name(k)}`),
+    ...(steps.length ? ["", "Co dalej:", ...steps.map((x) => `- ${x}`)] : []),
+    ...(o.photosUrl ? ["", `Dodaj zdjęcia: ${o.photosUrl}`] : []),
+    ...(o.orderUrl ? ["", `Twoje zamówienie: ${o.orderUrl}`] : []),
+    "",
+    `Pytania? Odpisz na tego maila albo napisz na ${CONTACT_EMAIL}.`,
   ].join("\n")
   return { subject, html, text }
 }

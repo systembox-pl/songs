@@ -8,8 +8,10 @@ import { HERO_DEMO, IMG } from "@/lib/content"
 import { forms, loadAnswers, val, type Answers } from "@/lib/quiz"
 import { metaIds, newEventId, pixelTrack } from "@/lib/meta-client"
 import { gaEvent, netPLN } from "@/lib/ga-client"
+import { EMBEDDED_PAY, goToPayment } from "@/lib/pay-client"
 import { BackIcon, PauseIcon, PayRow, PlayIcon, TopBar, usePlayer } from "./ui"
-import { PackagePicker, type Info, type InfoId } from "./packages"
+import { PackagePicker } from "./packages"
+import { productInfos } from "./product-info"
 
 export const ORDER_KEY = "bs-order"
 export const SECOND_KEY = "bs-second" // sesja Stripe opłaconego zamówienia → druga piosenka 37 zł
@@ -61,6 +63,14 @@ export function Order() {
     setA(ans)
     setLeadId(id)
     setSecond(sec)
+    // cena kolejnej piosenki tylko, gdy serwer ją potwierdzi (ten sam e-mail, do 60 dni) – inaczej zwykła cena
+    if (sec)
+      fetch(`/api/checkout?drugi=${encodeURIComponent(sec)}&email=${encodeURIComponent(ans.email)}`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (!d.ok) setSecond("")
+        })
+        .catch(() => setSecond(""))
     const start = isPackageId(saved) ? saved : DEFAULT_PACKAGE
     if (isPackageId(saved)) setPkg(saved)
     setTime(deadline())
@@ -100,41 +110,7 @@ export function Order() {
   const occStyle = [occLabel(val(a.occ, a.occOther)), val(a.style, a.styleOther)].filter(Boolean).join(" · ")
   const hero = f.N ? `${f.M}` : "Twoje dziecko"
 
-  const infos: Record<InfoId, Info> = {
-    video: {
-      title: "Teledysk na YouTube",
-      img: "/img/info-teledysk.webp",
-      alt: "Telefon z teledyskiem ze zdjęciami rodzinnymi",
-      text: <>Piosenka połączona z maksymalnie 10 zdjęciami dziecka. Otrzymasz niepubliczny link, którym możesz podzielić się z bliskimi.</>,
-    },
-    poster: {
-      title: "Plakat piosenki",
-      img: "/img/info-plakat.webp",
-      ratio: "4 / 5",
-      alt: "Plakat w ramce w stylu odtwarzacza muzyki z ilustracją i tytułem piosenki",
-      text: <>Plakat z imieniem dziecka i tytułem piosenki w stylu odtwarzacza muzyki. Wydrukuj, opraw w ramkę i zachowaj na pamiątkę.</>,
-    },
-    card: {
-      title: "Karta prezentowa",
-      img: "/img/info-karta.webp",
-      ratio: "4 / 5",
-      alt: "Karta prezentowa z dedykacją i kodem QR",
-      text: <>Karta z imieniem dziecka, dedykacją i kodem QR do odsłuchania piosenki. Wydrukuj ją i wręcz jako osobisty prezent.</>,
-    },
-    lyrics: {
-      title: "Tekst piosenki do druku",
-      img: "/img/info-tekst.webp",
-      ratio: "4 / 5",
-      alt: "Wydrukowany tekst piosenki w ozdobnej ramce",
-      text: <>Pełny tekst piosenki w ozdobnej oprawie (PDF, A4). Do wspólnego śpiewania i na pamiątkę.</>,
-    },
-    tale: {
-      title: "Bajka audio",
-      img: "/img/info-bajka.webp",
-      alt: "Okładka bajki z dzieckiem w roli głównej i słuchawki",
-      text: <>{f.N ? <b>{f.M}</b> : "Twoje dziecko"} w roli głównej własnej magicznej przygody. 3–5 minut – idealna do słuchania przed snem.</>,
-    },
-  }
+  const infos = productInfos(f.N ? f.M : undefined, f.many)
 
   const choose = (id: PackageId) => {
     if (id === pkg) return
@@ -161,11 +137,20 @@ export function Order() {
     }
     try {
       const eventId = newEventId("checkout")
-      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: a, package: pkg, leadId, secondOf: isSecond ? second : undefined, eventId, url: window.location.href, ...metaIds() }) })
+      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: a, package: pkg, embedded: EMBEDDED_PAY, leadId, secondOf: isSecond ? second : undefined, eventId, url: window.location.href, ...metaIds() }) })
       const d = await res.json().catch(() => ({}))
-      if (!res.ok || !d.url) throw new Error(d.error)
+      if (!res.ok || (!d.url && !d.clientSecret)) throw new Error(d.error)
       gaEvent("begin_checkout", { currency: "PLN", value: netPLN(price), items: [{ item_id: pkg, item_name: p.name, price: netPLN(price), quantity: 1 }] })
       pixelTrack("InitiateCheckout", eventId, { value: netPLN(price), currency: "PLN", content_ids: [pkg], content_type: "product", num_items: 1 })
+      const paid = goToPayment(
+        { clientSecret: d.clientSecret, title: p.name, sub: forLine, price, compareAt: pkg !== "basic" && fullValue > price ? fullValue : undefined, back: "/zamowienie", backLabel: "Zmień pakiet" },
+        (u) => router.push(u),
+      )
+      if (paid) {
+        setPaying(false)
+        payLock.current = false
+        return
+      }
       window.location.href = d.url
     } catch {
       setPayErr("Nie udało się otworzyć płatności. Spróbuj jeszcze raz za chwilę.")
@@ -181,7 +166,7 @@ export function Order() {
       </div>
       <TopBar />
       <main style={{ padding: "6px 20px 28px", display: "flex", flexDirection: "column", gap: 14 }}>
-        <Link href="/stworz?krok=1" style={{ alignSelf: "flex-start", minHeight: 44, display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 800, fontSize: 15 }}>
+        <Link href="/stworz?krok=1&z=koszyk" style={{ alignSelf: "flex-start", minHeight: 44, display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 800, fontSize: 15 }}>
           <BackIcon />
           Wróć do personalizacji
         </Link>
@@ -198,7 +183,7 @@ export function Order() {
               </div>
               <div style={{ fontSize: 15, fontWeight: 700 }}>{forLine}</div>
               {occStyle && <div style={{ fontSize: 14 }} className="muted">{occStyle}</div>}
-              <Link href="/stworz?krok=1" className="link u" style={{ fontSize: 14, display: "inline-flex", minHeight: 32, alignItems: "center" }}>Edytuj personalizację</Link>
+              <Link href="/stworz?krok=1&z=koszyk" className="link u" style={{ fontSize: 14, display: "inline-flex", minHeight: 32, alignItems: "center" }}>Edytuj personalizację</Link>
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "2px 4px" }}>

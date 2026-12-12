@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server"
 import { purchaseValue, sendMeta } from "@/lib/meta"
-import { orderConfirmation, sendEmail } from "@/lib/email"
+import { orderConfirmation, sendEmail, upsellConfirmation } from "@/lib/email"
+import { getBrief, markEmail, orderKey, orderUrl, recordPayment, warsaw } from "@/lib/orders"
 import Stripe from "stripe"
 import { origin, postWebhook } from "@/lib/server"
-import { uploadUrl } from "@/lib/songs"
+import { songKey, uploadUrl } from "@/lib/songs"
 import { getPackage, isPackageId, needsPhotos } from "@/lib/catalog"
 import { del, get, put } from "@vercel/blob"
 
@@ -38,39 +39,54 @@ export async function POST(req: Request) {
     const shipping = s.collected_information?.shipping_details ?? legacy ?? null
     // BLIK/P24: Stripe wysyła „completed” i „async_payment_succeeded” naraz – powiadomienie „opłacone” tylko raz
     const notify = status !== "paid" || (await firstPaidNotice(s.id))
-    // Termin realizacji liczony od chwili opłacenia (zdarzenie Stripe), nie od wejścia do koszyka
-    const paidAt = status === "paid" ? new Date(event.created * 1000) : null
-    const deliverBy = paidAt ? new Date(paidAt.getTime() + 24 * 3600 * 1000) : null
-    const itemsAll = (s.metadata?.items ?? "").split(",").filter(Boolean)
-    const pkgId = s.metadata?.package ?? ""
+    // Rejestr zamówienia (idempotentnie, po sesji Stripe): pakiet, produkty, transakcje, termin od chwili opłacenia
+    const rec = status === "paid" ? await recordPayment(stripe, s).catch((e) => (console.error("[orders]", (e as Error).message), null)) : null
+    const m0 = s.metadata ?? {}
+    const main = rec?.ledger.order ?? (m0.parent || (m0.order?.startsWith("BD-") && m0.lead ? m0.lead : m0.order) || "")
+    const paidAt = rec ? new Date(rec.tx.paidAt) : status === "paid" ? new Date(event.created * 1000) : null
+    const deliverBy = rec && rec.tx.type !== "package_upgrade" && rec.tx.type !== "individual_addon" && rec.tx.type !== "additional_story" ? new Date(rec.ledger.deliverBy) : null
+    const itemsAll = (m0.items ?? "").split(",").filter(Boolean)
+    const pkgId = rec?.ledger.package ?? m0.package ?? ""
+    const purchaseType = rec?.tx.type ?? (m0.upsell === "1" ? m0.purchase_type : m0.second === "1" ? "additional_song" : "initial_order")
+    const base = origin(req)
+    // pełna personalizacja (z chwili płatności) – tylko dla zamówienia piosenki, nie dla dokupień
+    const brief = status === "paid" && m0.upsell !== "1" && m0.order ? await getBrief(m0.order) : null
     const ok = !notify || await postWebhook(process.env.ORDER_WEBHOOK_URL ?? process.env.LEAD_WEBHOOK_URL, {
       status,
-      order: s.metadata?.order ?? "",
-      id: s.metadata?.lead ?? "",
-      kid: s.metadata?.kid ?? "",
+      order: m0.order ?? "",
+      main_order: main,
+      purchase_type: purchaseType,
+      offer: m0.offer ?? "",
+      duplicate: rec?.tx.duplicate ?? false,
+      id: m0.lead ?? "",
+      kid: m0.kid ?? "",
       package: pkgId,
       package_name: isPackageId(pkgId) ? getPackage(pkgId).name : "",
       items: itemsAll,
+      tale: m0.tale ? JSON.parse(m0.tale) : null,
+      summary: brief ? brief.lines.map(([k, v]) => `${k}: ${v}`).join(" | ") : "",
       total: (s.amount_total ?? 0) / 100,
       currency: s.currency,
       paid_at: paidAt?.toISOString() ?? "",
       deliver_by: deliverBy?.toISOString() ?? "",
       deliver_by_pl: deliverBy ? warsaw(deliverBy) : "",
-      needs_photos: needsPhotos(itemsAll),
+      needs_photos: needsPhotos(rec?.ledger.items ?? itemsAll),
       email: s.customer_details?.email ?? s.customer_email ?? "",
       stripe_session: s.id,
       payment_intent: typeof s.payment_intent === "string" ? s.payment_intent : (s.payment_intent?.id ?? ""),
       shipping: shipping ? { name: shipping.name, ...shipping.address } : null,
       livemode: event.livemode,
-      // link dla obsługi: wgranie gotowej piosenki → strona /piosenka/[kod]
+      // obsługa: podgląd całego zamówienia (pakiety, dokupienia, bajki, zdjęcia, terminy)
+      admin_url: status === "paid" && main ? `${base}/obsluga/zamowienie?o=${encodeURIComponent(main)}&k=${songKey(main)}` : "",
+      // link dla obsługi: wgranie gotowej piosenki (+ dodatków) → strona /piosenka/[kod] głównego zamówienia
       song_upload_url:
-        status === "paid" && s.metadata?.order
-          ? `${uploadUrl(origin(req), s.metadata.order.startsWith("BD-") && s.metadata.lead ? s.metadata.lead : s.metadata.order)}&d=${encodeURIComponent(s.metadata?.kidD ?? "")}&f=${encodeURIComponent(s.metadata?.fromD ?? "")}&s=${encodeURIComponent(s.id)}${pkgId ? `&p=${encodeURIComponent(pkgId)}` : s.metadata.order.startsWith("BD-") ? "&p=extra" : ""}`
+        status === "paid" && main
+          ? `${uploadUrl(base, main)}&d=${encodeURIComponent(rec?.ledger.kidD ?? m0.kidD ?? "")}&f=${encodeURIComponent(rec?.ledger.fromD ?? m0.fromD ?? "")}&s=${encodeURIComponent(rec?.ledger.txs[0]?.id ?? s.id)}${pkgId ? `&p=${encodeURIComponent(pkgId)}` : ""}`
           : "",
     })
-    // E-mail do klienta: potwierdzenie opłaconego zamówienia (Resend; Idempotency-Key chroni przed duplikatem przy ponowieniu webhooka)
+    // E-mail do klienta (Resend; Idempotency-Key = sesja Stripe → ponowiony webhook nie wyśle drugiego)
     if (status === "paid") {
-      const m = s.metadata ?? {}
+      const m = m0
       const to = s.customer_details?.email ?? s.customer_email ?? ""
       let site = "https://bambisong.com"
       try {
@@ -78,16 +94,34 @@ export async function POST(req: Request) {
       } catch {
         /* ignore */
       }
-      const mail = orderConfirmation({
-        order: m.order ?? "",
-        kidD: m.kidD || undefined,
-        items: (m.items ?? "").split(",").filter(Boolean),
-        packageName: isPackageId(m.package) ? getPackage(m.package).name : undefined,
-        deliverBy: deliverBy ? warsaw(deliverBy) : undefined,
-        total: (s.amount_total ?? 0) / 100,
-        photosUrl: `${site}/zdjecia?s=${encodeURIComponent(s.id)}`,
-      })
-      await sendEmail({ to, ...mail, idempotencyKey: `order-paid/${s.id}` })
+      const link = main && rec ? orderUrl(site, main) : undefined
+      const photosUrl = link ? `${site}/zdjecia?o=${encodeURIComponent(main)}&k=${orderKey(main)}` : `${site}/zdjecia?s=${encodeURIComponent(s.id)}`
+      const mail =
+        m.upsell === "1" && rec
+          ? upsellConfirmation({
+              order: main,
+              kidD: rec.ledger.kidD || undefined,
+              type: rec.tx.type,
+              added: rec.tx.items,
+              tale: rec.tx.type === "additional_story" ? rec.ledger.tales.find((t) => t.tx === s.id) : undefined,
+              amount: rec.tx.amount,
+              packageName: getPackage(rec.ledger.package).name,
+              contents: rec.ledger.items,
+              photosUrl: rec.tx.items.includes("video") ? photosUrl : undefined,
+              orderUrl: link,
+            })
+          : orderConfirmation({
+              order: m.order ?? "",
+              kidD: m.kidD || undefined,
+              items: (m.items ?? "").split(",").filter(Boolean),
+              packageName: isPackageId(m.package) ? getPackage(m.package).name : undefined,
+              deliverBy: deliverBy ? warsaw(deliverBy) : undefined,
+              total: (s.amount_total ?? 0) / 100,
+              photosUrl,
+              orderUrl: link,
+            })
+      const sent = await sendEmail({ to, ...mail, idempotencyKey: `order-paid/${s.id}` })
+      if (rec?.isNew) await markEmail(main, s.id, sent).catch(() => null)
     }
     // Meta: „Zakup” – tylko opłacone; ten sam identyfikator co piksel na stronie podziękowania (purchase_<sesja>)
     if (status === "paid") {
@@ -115,8 +149,9 @@ export async function POST(req: Request) {
         custom: {
           value: purchaseValue(s),
           currency: "PLN",
-          content_ids: m.package ? [m.package] : (m.items ?? "").split(",").filter((k) => k && k !== "shipping"),
+          content_ids: m.upsell === "1" && m.offer ? [m.offer] : m.package ? [m.package] : (m.items ?? "").split(",").filter((k) => k && k !== "shipping"),
           content_type: "product",
+          content_category: m.upsell === "1" ? "upsell" : m.second === "1" ? "additional_song" : "initial_order",
           order_id: m.order || undefined,
         },
       })
@@ -153,9 +188,4 @@ async function firstPaidNotice(sessionId: string): Promise<boolean> {
       return true // w razie problemu z zapisem lepiej dubel niż brak powiadomienia
     }
   }
-}
-
-/** „13.12.2026, 05:41” w strefie Europe/Warsaw */
-function warsaw(d: Date) {
-  return new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(d)
 }
