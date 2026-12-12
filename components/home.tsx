@@ -206,7 +206,7 @@ export function Home() {
                 <span>{q}</span>
                 <span aria-hidden="true" style={{ fontSize: 22, color: "var(--link)" }}>{open ? "–" : "+"}</span>
               </button>
-              {open && <div style={{ padding: "0 16px 16px", fontSize: 16 }} className="muted">{a}</div>}
+              <div hidden={!open} style={{ padding: "0 16px 16px", fontSize: 16 }} className="muted">{a}</div>
             </div>
           )
         })}
