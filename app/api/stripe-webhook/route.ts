@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { purchaseValue, sendMeta } from "@/lib/meta"
 import { orderConfirmation, sendEmail, upsellConfirmation } from "@/lib/email"
-import { markEmail, orderKey, orderUrl, recordPayment, warsaw } from "@/lib/orders"
+import { getBrief, markEmail, orderKey, orderUrl, recordPayment, warsaw } from "@/lib/orders"
 import Stripe from "stripe"
 import { origin, postWebhook } from "@/lib/server"
 import { songKey, uploadUrl } from "@/lib/songs"
@@ -49,6 +49,8 @@ export async function POST(req: Request) {
     const pkgId = rec?.ledger.package ?? m0.package ?? ""
     const purchaseType = rec?.tx.type ?? (m0.upsell === "1" ? m0.purchase_type : m0.second === "1" ? "additional_song" : "initial_order")
     const base = origin(req)
+    // pełna personalizacja (z chwili płatności) – tylko dla zamówienia piosenki, nie dla dokupień
+    const brief = status === "paid" && m0.upsell !== "1" && m0.order ? await getBrief(m0.order) : null
     const ok = !notify || await postWebhook(process.env.ORDER_WEBHOOK_URL ?? process.env.LEAD_WEBHOOK_URL, {
       status,
       order: m0.order ?? "",
@@ -62,6 +64,7 @@ export async function POST(req: Request) {
       package_name: isPackageId(pkgId) ? getPackage(pkgId).name : "",
       items: itemsAll,
       tale: m0.tale ? JSON.parse(m0.tale) : null,
+      summary: brief ? brief.lines.map(([k, v]) => `${k}: ${v}`).join(" | ") : "",
       total: (s.amount_total ?? 0) / 100,
       currency: s.currency,
       paid_at: paidAt?.toISOString() ?? "",

@@ -33,8 +33,25 @@ export async function GET(req: Request) {
     }
     const m = s.metadata ?? {}
     if (s.payment_status !== "paid") {
-      // przekierowanie ze Stripe to nie dowód płatności (np. BLIK w toku) – strona dopyta ponownie
-      return NextResponse.json({ state: "pending", order: m.parent || m.order || "", upsell: m.upsell === "1" })
+      // przekierowanie ze Stripe to nie dowód płatności (np. BLIK w toku) – strona dopyta ponownie;
+      // płatność odrzucona / sesja wygasła → „failed” z możliwością ponowienia
+      let failed = s.status === "expired"
+      try {
+        const piId = typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id
+        if (!failed && piId && s.status === "complete") {
+          const pi = await stripe.paymentIntents.retrieve(piId)
+          failed = pi.status === "canceled" || pi.status === "requires_payment_method"
+        }
+      } catch {
+        /* zostaje „pending” */
+      }
+      const parent = m.upsell === "1" ? m.parent : ""
+      return NextResponse.json({
+        state: failed ? "failed" : "pending",
+        order: m.parent || m.order || "",
+        upsell: m.upsell === "1",
+        retry: parent && orderKeyOk(parent, orderKey(parent)) ? `/dziekujemy?o=${encodeURIComponent(parent)}&k=${orderKey(parent)}` : "/zamowienie",
+      })
     }
     const rec = await recordPayment(stripe, s).catch((e) => (console.error("[zamowienie]", (e as Error).message), null))
     if (!rec) return NextResponse.json({ state: "paid_legacy", order: m.order ?? "", total: (s.amount_total ?? 0) / 100 })

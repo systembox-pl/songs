@@ -62,6 +62,14 @@ export function Order() {
     setA(ans)
     setLeadId(id)
     setSecond(sec)
+    // cena kolejnej piosenki tylko, gdy serwer ją potwierdzi (ten sam e-mail, do 60 dni) – inaczej zwykła cena
+    if (sec)
+      fetch(`/api/checkout?drugi=${encodeURIComponent(sec)}&email=${encodeURIComponent(ans.email)}`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (!d.ok) setSecond("")
+        })
+        .catch(() => setSecond(""))
     const start = isPackageId(saved) ? saved : DEFAULT_PACKAGE
     if (isPackageId(saved)) setPkg(saved)
     setTime(deadline())
@@ -148,7 +156,7 @@ export function Order() {
       </div>
       <TopBar />
       <main style={{ padding: "6px 20px 28px", display: "flex", flexDirection: "column", gap: 14 }}>
-        <Link href="/stworz?krok=1" style={{ alignSelf: "flex-start", minHeight: 44, display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 800, fontSize: 15 }}>
+        <Link href="/stworz?krok=1&z=koszyk" style={{ alignSelf: "flex-start", minHeight: 44, display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 800, fontSize: 15 }}>
           <BackIcon />
           Wróć do personalizacji
         </Link>
@@ -165,7 +173,7 @@ export function Order() {
               </div>
               <div style={{ fontSize: 15, fontWeight: 700 }}>{forLine}</div>
               {occStyle && <div style={{ fontSize: 14 }} className="muted">{occStyle}</div>}
-              <Link href="/stworz?krok=1" className="link u" style={{ fontSize: 14, display: "inline-flex", minHeight: 32, alignItems: "center" }}>Edytuj personalizację</Link>
+              <Link href="/stworz?krok=1&z=koszyk" className="link u" style={{ fontSize: 14, display: "inline-flex", minHeight: 32, alignItems: "center" }}>Edytuj personalizację</Link>
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "2px 4px" }}>

@@ -229,3 +229,21 @@ export async function markEmail(order: string, key: string, ok: boolean) {
 
 export const warsaw = (d: Date | string, opts: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) =>
   new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", ...opts }).format(new Date(d))
+
+/* ── Personalizacja zamówienia (odpowiedzi z quizu) w chwili przejścia do płatności ──
+ * Zapisywana przy każdej próbie płatności (nadpisuje poprzednią) – po opłaceniu to jest wersja, za którą klient zapłacił.
+ * Lead na Telegramie może być starszy (klient mógł wrócić i zmienić odpowiedzi). */
+export type Brief = { savedAt: string; lines: [string, string][]; answers: unknown }
+const briefPath = (order: string) => `zamowienia-dane/${order}.json`
+export const saveBrief = (order: string, b: Brief) =>
+  put(briefPath(order), JSON.stringify(b), { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true })
+export async function getBrief(order: string): Promise<Brief | null> {
+  if (!ORDER_RE.test(order)) return null
+  try {
+    const r = await get(briefPath(order), { access: "private", useCache: false })
+    if (!r || r.statusCode !== 200 || !r.stream) return null
+    return JSON.parse(await new Response(r.stream).text()) as Brief
+  } catch {
+    return null
+  }
+}

@@ -122,7 +122,7 @@ export function Photos() {
   }
 
   const thumb = (id: string) => `/api/zdjecia/moje?${qs}&id=${encodeURIComponent(id)}`
-  const small = { position: "absolute", width: 30, height: 30, borderRadius: "50%", border: 0, background: "rgba(30,33,64,.75)", color: "#fff", fontWeight: 800, fontSize: 15, lineHeight: 1 } as const
+  const small = { position: "absolute", width: 34, height: 34, borderRadius: "50%", border: 0, background: "rgba(30,33,64,.75)", color: "#fff", fontWeight: 800, fontSize: 15, lineHeight: 1 } as const
 
   return (
     <div className="page">

@@ -1,6 +1,6 @@
 import { list } from "@vercel/blob"
 import { ITEM_NAMES, getPackage } from "@/lib/catalog"
-import { getLedger, orderUrl, warsaw } from "@/lib/orders"
+import { getBrief, getLedger, orderUrl, warsaw } from "@/lib/orders"
 import { adminKey, folder, isPhoto } from "@/lib/photos"
 import { codeForOrder, listExtras, songKeyOk, uploadUrl } from "@/lib/songs"
 
@@ -21,6 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const extras = code ? await listExtras(code) : []
   const photos = l.items.includes("video") ? (await list({ prefix: folder(o), limit: 100 })).blobs.filter((b) => isPhoto(b.pathname)).length : 0
   const total = l.txs.reduce((s, t) => s + t.amount, 0)
+  const brief = await getBrief(l.order)
   const missing = [
     !code ? "piosenka (nie wgrana)" : "",
     ...(["version2", "poster", "card", "lyrics"] as const).filter((x) => l.items.includes(x) && !extras.some((e) => e.kind === x)).map((x) => ITEM_NAMES[x].toLowerCase()),
@@ -43,6 +44,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
         {l.items.includes("video") && <> · <a className="link" href={`/zdjecia/podglad?o=${l.order}&k=${adminKey(l.order)}`}>📷 zdjęcia ({photos})</a></>}
         {" · "}<a className="link" href={orderUrl("", l.order)}>widok klienta</a>
       </p>
+
+      <h2 className="h2" style={{ fontSize: 20, marginTop: 18 }}>Personalizacja piosenki (z chwili płatności)</h2>
+      {brief ? (
+        <table style={{ borderCollapse: "collapse", width: "100%" }}>
+          <tbody>{brief.lines.map(([a, b]) => <tr key={a}><td style={{ ...cell, width: 130, fontWeight: 700 }}>{a}</td><td style={cell}>{b}</td></tr>)}</tbody>
+        </table>
+      ) : <p className="muted">Brak zapisu (zamówienie sprzed 12.12) – szczegóły w leadzie na Telegramie.</p>}
 
       <h2 className="h2" style={{ fontSize: 20, marginTop: 18 }}>Produkty</h2>
       <table style={{ borderCollapse: "collapse", width: "100%" }}>

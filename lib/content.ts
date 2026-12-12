@@ -65,7 +65,7 @@ export const STEPS = [
 
 export const GETS = [
   "Piosenka MP3 (ok. 2–3 minuty) z imieniem dziecka i Twoimi słowami",
-  "Tekst piosenki do przeczytania i wydrukowania",
+  "Tekst piosenki na stronie z piosenką – do śpiewania razem",
   "Link e-mailem i SMS-em – zwykle w 2 h",
 ]
 

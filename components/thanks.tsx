@@ -41,7 +41,7 @@ type View = {
   singles: { key: ItemKey; price: number }[]
 }
 type Just = { id: string; order: string; type: string; offer: string; items: ItemKey[]; amount: number; value: number; upsell: boolean }
-type State = { kind: "loading" | "pending" | "paid" | "legacy" | "unknown"; view?: View; key?: string; order?: string }
+type State = { kind: "loading" | "pending" | "slow" | "failed" | "test" | "paid" | "legacy" | "unknown"; view?: View; key?: string; order?: string; retry?: string }
 
 const TX_LABEL: Record<string, string> = {
   initial_order: "Zamówienie",
@@ -102,10 +102,11 @@ export function Thanks() {
       const r = await fetch(`/api/zamowienie?${qs}`, { cache: "no-store" })
       const d = await r.json().catch(() => ({}))
       if (d.state === "pending") {
-        setSt({ kind: "pending", order: d.order })
+        setSt({ kind: tries < 40 ? "pending" : "slow", order: d.order })
         if (tries < 40) setTimeout(() => load(qs, tries + 1), 3000)
         return
       }
+      if (d.state === "failed") return setSt({ kind: "failed", order: d.order, retry: d.retry })
       if (d.state === "paid_legacy") return setSt({ kind: "legacy", order: d.order })
       if (d.state !== "paid") return setSt({ kind: "unknown" })
       setSt({ kind: "paid", view: d.view, key: d.key })
@@ -120,7 +121,8 @@ export function Thanks() {
   useEffect(() => {
     const sid = params.get("session_id")
     const o = params.get("o")
-    if (sid) load(`session_id=${encodeURIComponent(sid)}`)
+    if (params.get("test") === "1") setSt({ kind: "test", order: params.get("order") ?? "" })
+    else if (sid) load(`session_id=${encodeURIComponent(sid)}`)
     else if (o) load(`o=${encodeURIComponent(o)}&k=${encodeURIComponent(params.get("k") ?? "")}`)
     else setSt({ kind: "unknown" })
   }, [params, load])
@@ -205,6 +207,26 @@ export function Thanks() {
             <b style={{ fontSize: 18 }}>Czekamy na potwierdzenie płatności…</b>
             <span className="muted" style={{ fontSize: 15 }}>To zwykle kilka sekund (przy BLIK-u i przelewie – czasem dłużej). Strona odświeży się sama.</span>
             {st.order && <span className="muted" style={{ fontSize: 14 }}>Nr zamówienia: {st.order}</span>}
+          </section>
+        )}
+        {st.kind === "slow" && (
+          <section className="card" role="status" style={{ textAlign: "center", display: "flex", flexDirection: "column", gap: 6 }}>
+            <b style={{ fontSize: 18 }}>Płatność jeszcze się przetwarza</b>
+            <span className="muted" style={{ fontSize: 15 }}>Gdy bank ją potwierdzi, wyślemy e-mail z potwierdzeniem i linkiem do zamówienia. Nie musisz płacić ponownie.</span>
+            {st.order && <span className="muted" style={{ fontSize: 14 }}>Nr zamówienia: {st.order}</span>}
+          </section>
+        )}
+        {st.kind === "failed" && (
+          <section className="card" role="alert" style={{ textAlign: "center", display: "flex", flexDirection: "column", gap: 10 }}>
+            <b style={{ fontSize: 18 }}>Płatność nie doszła do skutku</b>
+            <span className="muted" style={{ fontSize: 15 }}>Nic nie zostało pobrane{st.order ? ` (zamówienie ${st.order})` : ""}. Możesz spróbować jeszcze raz – Twoje odpowiedzi są zapisane.</span>
+            <Link className="btn" href={st.retry || "/zamowienie"}>Spróbuj ponownie</Link>
+          </section>
+        )}
+        {st.kind === "test" && (
+          <section className="card" role="status" style={{ textAlign: "center", display: "flex", flexDirection: "column", gap: 6 }}>
+            <b style={{ fontSize: 18 }}>Tryb testowy – zamówienie bez płatności</b>
+            <span className="muted" style={{ fontSize: 15 }}>Brak klucza Stripe w tym środowisku{st.order ? ` · ${st.order}` : ""}. Strona pozakupowa pojawia się po prawdziwej (lub testowej Stripe) płatności.</span>
           </section>
         )}
         {(st.kind === "unknown" || st.kind === "legacy") && (

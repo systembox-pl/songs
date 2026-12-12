@@ -137,8 +137,8 @@ export function Quiz() {
   const M = f.M || "dziecko"
   const has = (m: string, o: string) => !!(m || o.trim())
 
-  const problem = (): string => {
-    switch (step) {
+  const problemAt = (st: number): string => {
+    switch (st) {
       case 1:
         return a.kids.every((k) => k.name.trim()) ? "" : many || a.kids.length > 1 ? "Wpisz imiona wszystkich dzieci (albo usuń puste pole)." : "Wpisz imię dziecka."
       case 2:
@@ -165,7 +165,15 @@ export function Quiz() {
         return ""
     }
   }
-  const err = problem()
+  const err = problemAt(step)
+  // powrót z koszyka („Edytuj personalizację”): po poprawce wracamy od razu, bez przeklikiwania wszystkich kroków
+  const fromCart = params.get("z") === "koszyk"
+  const allOk = Array.from({ length: LAST }, (_, i) => problemAt(i + 1)).every((x) => !x)
+  const backToCart = () => {
+    if (!allOk) return setTouched(true)
+    saveAnswers(a)
+    router.push("/zamowienie")
+  }
   const blocked = (step === 8 && !a.message.trim()) || (step === 9 && !a.terms)
 
   const next = async () => {
@@ -413,6 +421,11 @@ export function Quiz() {
           {step < LAST ? "Dalej" : sending ? "Zapisuję…" : "Przejdź do zamówienia"}
         </button>
         {blocked && <div className="note" style={{ fontSize: 14 }}>{err}</div>}
+        {fromCart && step < LAST && (
+          <button className="text-btn u" style={{ alignSelf: "center", fontSize: 15 }} onClick={backToCart} disabled={!allOk}>
+            Zapisz i wróć do zamówienia
+          </button>
+        )}
       </div>
     </div>
   )

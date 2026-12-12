@@ -99,7 +99,7 @@ export function PackagePicker({
                 <span style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
                   <span style={{ minWidth: 0 }}>
                     <b style={{ fontSize: 17, lineHeight: 1.25, display: "block" }}>{p.name}</b>
-                    {saving > 0 && <span style={{ fontSize: 13, fontWeight: 800, color: NEW_PRICE }}>Oszczędzasz {zl(saving)} zł</span>}
+                    {saving > 0 && <span style={{ fontSize: 13, fontWeight: 800, color: NEW_PRICE, whiteSpace: "nowrap", display: "block" }}>Oszczędzasz {zl(saving)}&nbsp;zł</span>}
                     {p.subtitle && !saving && <span style={{ fontSize: 13.5 }} className="muted">{p.subtitle}</span>}
                     {p.id === "basic" && basicNote && <span style={{ fontSize: 13, fontWeight: 800, display: "block" }}>{basicNote}</span>}
                   </span>
@@ -231,7 +231,7 @@ export function Popover({ info, anchor, onClose }: { info: Info; anchor: HTMLBut
         color: "var(--ink)",
       }}
     >
-      <div style={{ position: "relative", width: "100%", aspectRatio: info.ratio ?? "4 / 3", background: "var(--bg)" }}>
+      <div style={{ position: "relative", width: "100%", aspectRatio: info.ratio ?? "4 / 3", maxHeight: "42vh", background: "var(--bg)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={info.img} alt={info.alt} width={290} height={290} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
       </div>
