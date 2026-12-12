@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { CookieConsent } from "@/components/cookies"
+import { Traffic } from "@/components/traffic"
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <CookieConsent pixelId={process.env.META_PIXEL_ID ?? ""} gaId={process.env.GA_MEASUREMENT_ID || "G-Z0TT5DLE4S"} />
+        <Traffic />
       </body>
     </html>
   )
