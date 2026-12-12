@@ -3,21 +3,23 @@ import { eventId, net, purchaseValue, reqUser, sendMeta, testCode } from "@/lib/
 import Stripe from "stripe"
 import { ITEM_NAMES, PRICES, getPackage, isPackageId, lineItems, packageLine, total, type Selection } from "@/lib/catalog"
 import { cleanAnswers, isProd, leadPayload, newId, origin, postWebhook, validLead } from "@/lib/server"
-import { forms, joinPl, kidNames, taleTitle } from "@/lib/quiz"
+import { forms, joinPl, kidNames, taleTitle, val } from "@/lib/quiz"
 
 export const runtime = "nodejs"
 
 const stripe = () => (process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null)
 
 /** Druga piosenka za 37 zł – tylko gdy wskazana sesja Stripe jest opłacona, zawiera piosenkę i ma ten sam e-mail (do 60 dni). */
-async function secondSongOk(s: Stripe | null, sessionId: unknown, email: string): Promise<boolean> {
+async function secondSongOk(s: Stripe | null, sessionId: unknown, email: string): Promise<string | false> {
   if (!s || typeof sessionId !== "string" || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return false
   try {
     const prev = await s.checkout.sessions.retrieve(sessionId)
     const items = (prev.metadata?.items ?? "").split(",")
     const sameEmail = (prev.customer_details?.email ?? prev.customer_email ?? "").toLowerCase() === email.toLowerCase()
     const fresh = Date.now() / 1000 - prev.created < 60 * 24 * 3600
-    return prev.payment_status === "paid" && (items.includes("song") || items.includes("pakiet")) && sameEmail && fresh
+    const ok = prev.payment_status === "paid" && (items.includes("song") || items.includes("pakiet")) && sameEmail && fresh
+    // zamówienie, z którego przyszła oferta (dla dokupienia: zamówienie pierwotne)
+    return ok ? (prev.metadata?.secondOrder || prev.metadata?.order || "") : false
   } catch {
     return false
   }
@@ -42,7 +44,8 @@ export async function POST(req: Request) {
   if (!extra && !isPackageId(body.package)) return NextResponse.json({ error: "package" }, { status: 400 })
   const pkgId = !extra && isPackageId(body.package) ? body.package : null
   const sel: Selection = { pakiet: false, video: !!body.sel?.video, tale: !!body.sel?.tale, pendrive: !!body.sel?.pendrive }
-  const second = pkgId === "basic" && (await secondSongOk(s, body.secondOf, a.email))
+  const secondOrder = pkgId === "basic" ? await secondSongOk(s, body.secondOf, a.email) : false
+  const second = secondOrder !== false
   const pkg = pkgId ? packageLine(pkgId, second) : null
   // dokupki po zakupie: lista produktów z cennika (cena z serwera)
   const ADDABLE = ["version2", "video", "poster", "card", "lyrics", "tale"] as const
@@ -126,6 +129,9 @@ export async function POST(req: Request) {
         package: pkg?.key ?? "",
         items: [...content, ...(items.some((i) => i.key === "shipping") ? ["shipping"] : [])].filter((v, i, arr) => arr.indexOf(v) === i).join(","),
         second: second ? "1" : "0",
+        ...(second && secondOrder ? { secondOrder } : {}),
+        occ: val(a.occ, a.occOther).slice(0, 80),
+        style: val(a.style, a.styleOther).slice(0, 80),
         // do zdarzenia „Zakup” w Meta (webhook nie zna przeglądarki klienta)
         buyer: a.buyer.slice(0, 100),
         phone: a.phone.slice(0, 30),

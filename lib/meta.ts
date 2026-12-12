@@ -44,7 +44,7 @@ export type MetaEvent = {
   time?: number
   user: MetaUser
   test?: string
-  custom?: { value?: number; currency?: string; content_ids?: string[]; content_type?: string; content_name?: string; num_items?: number; order_id?: string }
+  custom?: { value?: number; currency?: string; content_ids?: string[]; content_type?: string; content_name?: string; content_category?: string; num_items?: number; order_id?: string }
 }
 
 /** IP, przeglądarka, fbc/fbp z żądania (fbc/fbp mogą też przyjść w treści żądania). */

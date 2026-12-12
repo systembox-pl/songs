@@ -132,7 +132,7 @@ export function PackagePicker({
   )
 }
 
-function InfoButton({ id, label, open, onToggle }: { id: InfoId; label: string; open: boolean; onToggle: (id: InfoId, el: HTMLButtonElement) => void }) {
+export function InfoButton({ id, label, open, onToggle }: { id: InfoId; label: string; open: boolean; onToggle: (id: InfoId, el: HTMLButtonElement) => void }) {
   return (
     <button
       type="button"
@@ -157,7 +157,7 @@ function InfoButton({ id, label, open, onToggle }: { id: InfoId; label: string; 
   )
 }
 
-function Popover({ info, anchor, onClose }: { info: Info; anchor: HTMLButtonElement; onClose: () => void }) {
+export function Popover({ info, anchor, onClose }: { info: Info; anchor: HTMLButtonElement; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ top: number; left: number; w: number } | null>(null)
 
@@ -257,7 +257,7 @@ function Popover({ info, anchor, onClose }: { info: Info; anchor: HTMLButtonElem
 
 
 /** Ostatnie słowo razem z ikonką ⓘ – ikonka nie zostaje sama w nowej linii. */
-function NoOrphan({ text, children }: { text: string; children?: ReactNode }) {
+export function NoOrphan({ text, children }: { text: string; children?: ReactNode }) {
   if (!children) return <>{text}</>
   const i = text.lastIndexOf(" ")
   return (
